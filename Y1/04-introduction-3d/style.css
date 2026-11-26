@@ -1,0 +1,103 @@
+/* Leçon dense en code : on resserre la typographie par rapport au thème.
+   Chargé automatiquement par Slidev (style.css à la racine de la leçon). */
+
+/* chiffres alignés : Raleway dessine sinon le 0 comme un « o » — illisible
+   dans « Étape 0A », « MIT-0 », les valeurs des tableaux */
+.slidev-layout {
+  font-variant-numeric: lining-nums;
+}
+
+/* titres plus compacts : « Étape draw() — ... » doit tenir sur une ligne */
+.slidev-layout h1 {
+  font-size: 2rem;
+  margin-bottom: 0.8rem;
+}
+.slidev-layout h1 code {
+  font-size: 0.85em;
+}
+
+/* blocs de code : plus petits et plus denses que le réglage du thème */
+.slidev-layout .slidev-code {
+  font-size: 0.7rem !important;
+  line-height: 1.4 !important;
+  padding: 0.6rem 0.8rem !important;
+}
+
+/* tableaux (valeurs de Transform, touches) : le thème ne les espace pas */
+.slidev-layout table {
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+.slidev-layout th,
+.slidev-layout td {
+  padding: 0.25em 0.9em;
+  border-bottom: 1px solid #e4e4e4;
+  text-align: left;
+}
+.slidev-layout th {
+  border-bottom: 2px solid var(--ndp-ink);
+}
+
+/* les listes sous le code : compactes */
+.slidev-layout li {
+  margin: 0.28em 0;
+}
+
+/* Leçon dense : pas de pied de page (filet + logos du bas), le contenu
+   récupère la place — mais une marge basse garantit que le texte ne colle
+   jamais le bord du document. Les logos du haut restent. */
+.ndp-rule {
+  display: none;
+}
+.ndp-logos[style*="bottom"] {
+  display: none;
+}
+.slidev-layout.ndp-content {
+  padding-bottom: 2.4rem;
+}
+
+/* split : plusieurs blocs de code à droite s'empilent au lieu de se mettre
+   côte à côte (le thème les range en ligne), la colonne de texte garde sa place */
+.ndp-split-r {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.8rem;
+}
+.ndp-split-r > .slidev-code-wrapper,
+.ndp-split-r > .slidev-code-wrapper > .slidev-code {
+  width: 100%;
+  margin: 0;
+}
+
+/* la ligne de téléchargements descend dans l'espace libéré */
+.ndp-credit {
+  bottom: 0.9rem;
+}
+
+/* ------------------------------------------------------------------
+   Schémas (components/Schema*.vue) : SVG en ligne, classes communes.
+   Axes : X rouge, Y vert, Z bleu — la convention du code et des
+   logiciels 3D. Orange = ce qu'on montre, gris pointillé = l'avant.
+   ------------------------------------------------------------------ */
+.sch { display: block; width: 100%; height: auto; overflow: visible; }
+/* lining-nums : sinon Raleway dessine 0 comme un « o » (chiffres elzéviriens) */
+.sch text { font-family: 'Raleway', sans-serif; font-variant-numeric: lining-nums; }
+.sch .t    { font-size: 15px; font-weight: 800; fill: var(--ndp-ink); }
+.sch .sub  { font-size: 11px; font-weight: 500; fill: var(--ndp-grey); }
+.sch .lab  { font-size: 12px; font-weight: 800; fill: var(--ndp-orange); letter-spacing: .04em; }
+.sch .cap  { font-size: 13px; font-weight: 600; fill: var(--ndp-ink); }
+.sch .num  { font-size: 12px; font-weight: 800; fill: #fff; }
+.sch .mono { font-family: 'JetBrains Mono', monospace; font-size: 11px; fill: var(--ndp-ink); }
+.sch .box   { fill: #fff; stroke: var(--ndp-ink); stroke-width: 1.5; }
+.sch .line  { fill: none; stroke: var(--ndp-ink); stroke-width: 1.5; }
+.sch .thin  { fill: none; stroke: var(--ndp-grey); stroke-width: 1; }
+.sch .ghost { fill: none; stroke: var(--ndp-grey); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.sch .arr   { fill: none; stroke: var(--ndp-orange); stroke-width: 2; }
+.sch .head  { fill: var(--ndp-orange); }
+.sch .dot   { fill: var(--ndp-orange); }
+.sch .ax-x { stroke: #D62828; } .sch .tx { fill: #D62828; }
+.sch .ax-y { stroke: #2A9D4A; } .sch .ty { fill: #2A9D4A; }
+.sch .ax-z { stroke: var(--ndp-blue); } .sch .tz { fill: var(--ndp-blue); }
+.sch .ax-x, .sch .ax-y, .sch .ax-z { stroke-width: 2; fill: none; }
+.sch .st  { transition: opacity .35s ease, fill .35s ease; }
+.sch .off { opacity: 0; }
