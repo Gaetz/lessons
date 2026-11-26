@@ -10,8 +10,10 @@
 import { spawn } from 'node:child_process'
 import { readdirSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const root = new URL('..', import.meta.url).pathname
+// fileURLToPath, pas .pathname : sous Windows .pathname donne « /C:/… », illisible par fs.
+const root = fileURLToPath(new URL('..', import.meta.url))
 const YEARS = ['Y1', 'Y2', 'Y3', 'Y4', 'Y5']
 
 function lessons() {
@@ -45,5 +47,11 @@ if (!existsSync(join(dir, 'slides.md'))) {
   process.exit(1)
 }
 
-spawn('npm', ['run', cmd], { cwd: dir, stdio: 'inherit' })
+// Sous Windows, npm est un npm.cmd : Node refuse de le lancer sans shell.
+// Commande en une seule chaîne : avec shell, Node déprécie le tableau d'arguments.
+if (!['dev', 'build', 'export', 'assets'].includes(cmd)) {
+  console.error(`commande inconnue : ${cmd} (dev, build, export, assets)`)
+  process.exit(1)
+}
+spawn(`npm run ${cmd}`, { cwd: dir, stdio: 'inherit', shell: true })
   .on('exit', (c) => process.exit(c ?? 0))

@@ -6,3 +6,6 @@ dist/
 
 # assets lourds : jamais dans git, récupérés par `pnpm assets`
 */*/public/heavy/
+
+# caches Python des scripts generer_*.py
+__pycache__/

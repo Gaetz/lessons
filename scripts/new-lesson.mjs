@@ -7,8 +7,10 @@
 import { cp, readFile, writeFile, mkdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const root = new URL('..', import.meta.url).pathname
+// fileURLToPath, pas .pathname : sous Windows .pathname donne « /C:/… », illisible par fs.
+const root = fileURLToPath(new URL('..', import.meta.url))
 const [year, slug, ...titleParts] = process.argv.slice(2)
 const title = titleParts.join(' ')
 

@@ -20,10 +20,10 @@
  */
 import { readdir, readFile, writeFile, mkdir, rm, stat } from 'node:fs/promises'
 import { join, resolve, basename } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { pathToFileURL, fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
 
-const root = resolve(new URL('..', import.meta.url).pathname)
+const root = fileURLToPath(new URL('..', import.meta.url))
 const lesson = process.argv[2]
 if (!lesson) {
   console.error('usage : node scripts/docs-pdf.mjs <année>/<leçon>')
@@ -32,6 +32,11 @@ if (!lesson) {
 
 const lessonDir = join(root, lesson)
 const coursDir = join(lessonDir, 'public', 'ressources', 'cours')
+
+// Pied de page : le nom de la leçon, pris dans le title: de son slides.md
+// (« Code et pixels — C++ et openFrameworks » -> « Code et pixels »).
+const slidesMd = await readFile(join(lessonDir, 'slides.md'), 'utf8').catch(() => '')
+const titreLecon = (slidesMd.match(/^title:\s*(.+)$/m)?.[1] ?? basename(lessonDir)).split(' — ')[0].trim()
 const outDir = join(coursDir, 'pdf')
 
 // playwright vient du node_modules de la leçon ; markdown-it est une
@@ -97,7 +102,7 @@ await mkdir(outDir, { recursive: true })
 // Un PDF est en retard si son .md, une image QU'IL RÉFÉRENCE, ou ce script
 // est plus récent que lui.
 const mtime = async p => (await stat(p)).mtimeMs
-const scriptMs = await mtime(new URL(import.meta.url).pathname)
+const scriptMs = await mtime(fileURLToPath(import.meta.url))
 
 if (!force) {
   const aFaire = []
@@ -105,7 +110,7 @@ if (!force) {
     const pdfMs = await mtime(join(outDir, basename(f, '.md') + '.pdf')).catch(() => 0)
     let srcMs = Math.max(await mtime(join(coursDir, f)), scriptMs)
     const texte = await readFile(join(coursDir, f), 'utf8')
-    for (const m of texte.matchAll(/\]\((img\/[^)]+)\)/g)) {
+    for (const m of texte.matchAll(/\]\(((?:\.\.\/)?img\/[^)]+)\)/g)) {
       srcMs = Math.max(srcMs, await mtime(join(coursDir, m[1])).catch(() => 0))
     }
     if (pdfMs < srcMs) aFaire.push(f)
@@ -146,7 +151,7 @@ for (const f of files) {
     headerTemplate: '<span></span>',
     footerTemplate: `<div style="width:100%; font-size:7pt; color:#888;
         font-family: Arial; padding: 0 1.8cm; display:flex; justify-content:space-between;">
-        <span>Code et pixels — BTS SIO SLAM, NDP &times; ARTFX</span>
+        <span>${titreLecon} — BTS SIO SLAM, NDP &times; ARTFX</span>
         <span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`,
     margin: { top: '2cm', bottom: '2.2cm', left: '0', right: '0' },
   })
