@@ -11,7 +11,8 @@ On calcule nous-mêmes, avec glm, ce que la caméra et le GPU feront ensuite : u
 | 0A | [L'espace objet](0a-espace-objet.md) | cube_0a_objet | sommets, arêtes, affichage naïf |
 | 0B | [Le monde : la matrice MODEL](0b-monde.md) | cube_0b_monde | matrice model, translate / rotate / scale, ordre des transformations |
 | 0C | [La vue : la matrice VIEW](0c-vue.md) | cube_0c_vue | matrice view, `glm::lookAt`, la caméra n'existe pas |
-| 0D | [La projection : de la vue aux pixels](0d-projection.md) | cube_0d_projection | perspective, division par w, viewport, orthographique |
+| 0D | [La projection : de la vue aux pixels](0d-projection.md) | cube_0d_projection | perspective, division par w, viewport, orthographique, une `struct` en retour |
+| 0E | [Le trajet d'un sommet](0e-trajet.md) | cube_0e_trajet | les coordonnées d'un sommet dans chaque repère, le rôle de w |
 
 ## 2 — Le cube avec le GPU
 

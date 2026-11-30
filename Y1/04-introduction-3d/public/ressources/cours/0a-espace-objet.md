@@ -3,7 +3,7 @@
 > **Avant** : *Code et pixels*, cours 00 (le repère de l'écran, `y` vers le bas), 02 (la boucle `for`), 06 ter (les tableaux à la C), 06 quater (fonctions, constantes globales), 07 (`glm::vec2`), 08 (`struct`), 16 (l'opérateur `? :`).
 > **Comment travailler** : un projet neuf, créé avec le Project Generator ; on écrit dans `main.cpp`, `ofApp.h` et `ofApp.cpp`, par versions successives. `cube_0a_objet/ofApp.h` / `cube_0a_objet/ofApp.cpp`, et le `main.cpp` commun : la référence téléchargeable de l'état final.
 
-Dans *Code et pixels*, une image était un tableau de pixels. En 3D, un objet est d'abord une **liste de sommets**. Pendant quatre étapes (0A à 0D), on va suivre nous-mêmes le trajet d'un sommet jusqu'à l'écran, sans caméra et sans carte graphique : tous les calculs sont faits à la main avec glm, et le dessin reste en 2D, avec `ofDrawLine`. Première étape : le cube tel qu'il est défini, autour de **son propre centre**, et une première façon, naïve, de l'afficher. On attend un cube… on obtient un carré.
+Dans *Code et pixels*, une image était un tableau de pixels. En 3D, un objet est d'abord une **liste de sommets**. Pendant cinq étapes (0A à 0E), on va suivre nous-mêmes le trajet d'un sommet jusqu'à l'écran, sans caméra et sans carte graphique : tous les calculs sont faits à la main avec glm, et le dessin reste en 2D, avec `ofDrawLine`. Première étape : le cube tel qu'il est défini, autour de **son propre centre**, et une première façon, naïve, de l'afficher. On attend un cube… on obtient un carré.
 
 ![Un carré blanc, huit sommets jaunes numérotés deux par deux au même endroit, axes rouge et vert](../img/0a-objet.png)
 
@@ -124,7 +124,7 @@ constexpr float ECHELLE = 80.0f;  // pixels par unite
 
 // Conversion naive : coordonnees 3D -> pixels, en ignorant z.
 // Attention : a l'ecran, Y va vers le BAS. On inverse donc y.
-static glm::vec2 versEcranNaif(const glm::vec3& p) {
+static glm::vec2 versEcranNaif(glm::vec3 p) {
 	return glm::vec2(
 		ofGetWidth() / 2.0f + p.x * ECHELLE,
 		ofGetHeight() / 2.0f - p.y * ECHELLE
@@ -159,7 +159,7 @@ Deux traits partent du centre de la fenêtre, un rouge vers la droite, un vert v
 - `- p.y` : à l'écran, `y` grandit vers le **bas** (cours 00) ; dans le repère 3D, vers le **haut**. On inverse, le même retournement que le `- sin` du cours 13.
 - Et `p.z` ? Il n'apparaît **nulle part**. C'est tout l'affichage naïf : on **oublie z**.
 
-`const glm::vec3& p` : le `&` est nouveau. Il passe à la fonction le point **lui-même** au lieu d'une copie (une *référence*), et `const` promet qu'elle ne le modifiera pas. Pour la lecture, rien ne change : c'est un paramètre qu'on lit, sans photocopie. On le croisera sur tous les paramètres de type `glm::vec3`, `glm::mat4` ou `std::string`.
+`glm::vec3 p` : un paramètre comme ceux de *Code et pixels* : la fonction reçoit une **copie** du point (cours 07). Un `glm::vec3`, ce n'est que trois `float` : la copie ne coûte rien. Tout le bloc fait de même, matrices comprises.
 
 Les axes : un axe est un segment entre deux points 3D, convertis comme les autres — de l'origine à `(3, 0, 0)` pour X, à `(0, 3, 0)` pour Y. X rouge, Y vert, Z bleu : c'est la convention des logiciels 3D (Blender, Maya, Unreal), RGB = XYZ. L'axe Z pointe **vers nous** ; vu de face, il se réduit à un point, d'où le petit cercle bleu.
 
@@ -251,7 +251,7 @@ Le texte d'aide, en gris, en haut à gauche, résume l'étape. Le programme est 
 - Repère 3D : X à droite, **Y en haut**, Z vers nous ; couleurs RGB = XYZ.
 - Passer aux pixels : centrer, multiplier par une échelle, **inverser y**.
 - Oublier `z`, c'est l'affichage naïf : l'avant et l'arrière se superposent, le cube devient un carré. Il faut des transformations pour voir le volume : c'est l'objet des trois étapes suivantes.
-- `const glm::vec3& p` : un paramètre passé sans copie, que la fonction ne modifie pas.
+- Les paramètres sont des **copies**, `glm::vec3` comme `int` : la fonction lit le point, elle **renvoie** son résultat.
 
 ## Le code de l'étape
 

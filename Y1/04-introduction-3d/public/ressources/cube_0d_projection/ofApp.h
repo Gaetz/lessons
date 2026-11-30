@@ -12,12 +12,10 @@ public:
 	void keyPressed(int key) override;
 
 private:
-	void dessinerCube(const glm::mat4& model, const glm::mat4& view,
-		const glm::mat4& projection, const ofColor& couleur, bool suivreSommet);
-	void dessinerGrille(const glm::mat4& view, const glm::mat4& projection);
-	void afficherMatrice(const std::string& nom, const glm::mat4& m, float x, float y);
-	void afficherTrajet(const glm::mat4& model, const glm::mat4& view,
-		const glm::mat4& projection, float x, float y);
+	void dessinerCube(glm::mat4 model, glm::mat4 view, glm::mat4 projection,
+		ofColor couleur);
+	void dessinerGrille(glm::mat4 view, glm::mat4 projection);
+	void afficherMatrice(std::string nom, glm::mat4 m, float x, float y);
 
 	float camAngle = 0.0f;
 	float camHauteur = 3.0f;

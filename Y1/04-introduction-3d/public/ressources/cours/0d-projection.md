@@ -1,6 +1,6 @@
 # Cours 0D — La projection : de la vue aux pixels
 
-> **Avant** : cours 0C (et 0B pour la souris et le sommet suivi) ; *Code et pixels*, cours 06 bis (`bool`, `&&`, `!`), 11 (`keyPressed`), 16 (l'opérateur `? :`).
+> **Avant** : cours 0C (et 0B pour la souris) ; *Code et pixels*, cours 06 bis (`bool`, `&&`, `!`), 08 (une `struct` que la fonction renvoie), 11 (`keyPressed`), 16 (l'opérateur `? :`).
 > **Comment travailler** : on part du programme de 0C, dans `ofApp.h` et `ofApp.cpp`, par versions successives. `cube_0d_projection/ofApp.h` / `cube_0d_projection/ofApp.cpp` : la référence téléchargeable de l'état final.
 
 En 0C, la caméra pouvait s'approcher ou s'éloigner sans que rien ne change : notre affichage naïf oubliait `z`, donc la distance. Dans la réalité, ce qui est loin paraît **plus petit**. C'est le travail des trois dernières étapes du trajet d'un sommet, que cette étape range dans une seule fonction : la **projection**, la **division par w**, le **viewport**. Le trajet est alors complet :
@@ -10,22 +10,37 @@ objet --MODEL--> monde --VIEW--> vue --PROJECTION--> clip
 clip --division par w--> NDC --viewport--> pixels
 ```
 
-Les cubes ont enfin de la profondeur, la grille fuit vers l'horizon, et le programme affiche les trois matrices et toutes les étapes du trajet d'un sommet. La touche O bascule en projection **orthographique**, pour comparer.
+Les cubes ont enfin de la profondeur, la grille fuit vers l'horizon, et le programme affiche les trois matrices. La touche O bascule en projection **orthographique**, pour comparer. Cette étape s'occupe de l'**image** ; suivre un sommet repère par repère, avec ses vrais nombres, viendra en 0E.
 
-![Les deux cubes en perspective au-dessus d'une grille qui fuit vers l'horizon, trois matrices affichées en haut, le trajet d'un sommet en bas](../img/0d-projection.png)
+![Les deux cubes en perspective au-dessus d'une grille qui fuit vers l'horizon, trois matrices affichées en haut](../img/0d-projection.png)
 
 ## 1. Étape 1 — la fonction `projeter`
 
-Dans `ofApp.cpp`, sous `versEcranNaif` (on la garde encore un peu : elle disparaîtra à l'étape 2), la fonction qui fait les trois dernières étapes :
+Projeter un point donne **trois** réponses : son `x` et son `y` à l'écran, et s'il est **visible** (un point derrière la caméra ne l'est pas). Une fonction ne renvoie qu'une valeur : on range les trois dans une `struct`, comme la `Move` du cours 08. Dans `ofApp.cpp`, sous les constantes :
 
 ```cpp
-// Vue -> pixels. Renvoie false si le point est derriere la camera.
+// Le resultat de la projection d'un point : sa position a l'ecran,
+// et s'il est visible (false s'il est derriere la camera).
+struct PointEcran {
+	glm::vec2 pixel;
+	bool visible;
+};
+```
+
+Juste dessous, sous `versEcranNaif` (on la garde encore un peu : elle disparaîtra à l'étape 2), la fonction qui fait les trois dernières étapes et renvoie un `PointEcran` :
+
+```cpp
+// Vue -> pixels.
 // (Un vrai GPU couperait le segment au bord du champ de vision :
 //  c'est le "clipping". Ici, on ignore simplement le segment.)
-static bool projeter(const glm::vec4& vue, const glm::mat4& projection, glm::vec2& pixel) {
+static PointEcran projeter(glm::vec4 vue, glm::mat4 projection) {
+	PointEcran resultat;
+	resultat.pixel = glm::vec2(0, 0);
+	resultat.visible = false;
+
 	// La camera regarde vers -Z : un point devant elle a z < 0
 	if (vue.z > -0.1f) {
-		return false;
+		return resultat;
 	}
 
 	// 1. Projection : vue -> clip
@@ -35,9 +50,10 @@ static bool projeter(const glm::vec4& vue, const glm::mat4& projection, glm::vec
 	glm::vec3 ndc = glm::vec3(clip) / clip.w;
 
 	// 3. Viewport : NDC -> pixels (Y inverse)
-	pixel.x = (ndc.x + 1.0f) * 0.5f * ofGetWidth();
-	pixel.y = (1.0f - ndc.y) * 0.5f * ofGetHeight();
-	return true;
+	resultat.pixel.x = (ndc.x + 1.0f) * 0.5f * ofGetWidth();
+	resultat.pixel.y = (1.0f - ndc.y) * 0.5f * ofGetHeight();
+	resultat.visible = true;
+	return resultat;
 }
 ```
 
@@ -58,9 +74,9 @@ Rien ne change à l'écran : personne ne l'appelle encore. Elle prend un point d
 
 Sur l'écran, l'image du second est **deux fois plus petite** : la taille apparente est divisée par la distance (Thalès, pour ceux qui s'en souviennent). Après la projection, `w` vaut cette distance : diviser par `w`, c'est exactement ce rétrécissement.
 
-**Les points derrière la caméra.** La caméra regarde vers −Z : un point devant elle a un `z` négatif dans l'espace vue. Si `vue.z` est plus grand que −0,1, le point est derrière la caméra (ou collé à elle) : on renvoie `false` et l'appelant ne le dessinera pas. Une vraie carte graphique couperait le segment au bord du champ de vision (le *clipping*) ; ici, on se contente d'ignorer le segment.
+**Les points derrière la caméra.** La caméra regarde vers −Z : un point devant elle a un `z` négatif dans l'espace vue. Si `vue.z` est plus grand que −0,1, le point est derrière la caméra (ou collé à elle) : la fonction renvoie son résultat **invisible**, et l'appelant ne le dessinera pas. Une vraie carte graphique couperait le segment au bord du champ de vision (le *clipping*) ; ici, on se contente d'ignorer le segment.
 
-**Deux sorties.** La fonction renvoie un `bool` (le point est-il visible ?) et remplit le pixel. `glm::vec2& pixel`, sans `const` : grâce au `&`, `pixel` n'est pas une copie mais la variable de l'appelant elle-même, et la fonction écrit **dedans**. Les paramètres de *Code et pixels* étaient des copies (cours 08) ; celui-ci est un moyen de rendre un deuxième résultat.
+**Le résultat, champ par champ.** `resultat` est rempli dès le début : position `(0, 0)`, invisible. Sans ces deux lignes, un point derrière la caméra repartirait avec un `pixel` au contenu imprévisible. Si le point est devant, la fin de la fonction écrit le vrai pixel et passe `visible` à `true`. C'est la règle de *Code et pixels* (cours 08) : la fonction **calcule et renvoie**, l'appelant se sert du résultat. Et les paramètres sont des **copies**, comme toujours : un `glm::vec4`, c'est quatre `float`, une `glm::mat4` seize ; la copie ne se voit pas.
 
 > **Essaie** : sur papier, dans la fenêtre de 800 × 600. Un point dont les NDC valent `(0, 0)` : quel pixel ? Et `(1, 1)` ? Et `(-1, -1)` ?
 
@@ -71,49 +87,34 @@ Les deux fonctions de dessin reçoivent maintenant la matrice de projection. Le 
 Dans `ofApp.h`, remplace les déclarations de `dessinerCube` et `dessinerGrille` par :
 
 ```cpp
-	void dessinerCube(const glm::mat4& model, const glm::mat4& view,
-		const glm::mat4& projection, const ofColor& couleur, bool suivreSommet);
-	void dessinerGrille(const glm::mat4& view, const glm::mat4& projection);
+	void dessinerCube(glm::mat4 model, glm::mat4 view, glm::mat4 projection,
+		ofColor couleur);
+	void dessinerGrille(glm::mat4 view, glm::mat4 projection);
 ```
 
-Dans `ofApp.cpp` : **supprime** `versEcranNaif`, que `projeter` remplace, et remets le sommet suivi de 0B sous `ECHELLE` :
-
-```cpp
-constexpr int SOMMET_SUIVI = 3;
-```
-
-(La référence change aussi le commentaire d'`ECHELLE`, `// pour la projection orthographique` : la valeur reste 50, on verra à l'étape 4 pourquoi elle sert encore.)
+Dans `ofApp.cpp`, **supprime** `versEcranNaif`, que `projeter` remplace. (La référence change aussi le commentaire d'`ECHELLE`, `// pour la projection orthographique` : la valeur reste 50, on verra à l'étape 4 pourquoi elle sert encore.)
 
 Remplace `dessinerCube` :
 
 ```cpp
-void ofApp::dessinerCube(const glm::mat4& model, const glm::mat4& view,
-	const glm::mat4& projection, const ofColor& couleur, bool suivreSommet) {
+void ofApp::dessinerCube(glm::mat4 model, glm::mat4 view, glm::mat4 projection,
+	ofColor couleur) {
 
-	glm::vec2 ecran[8];
-	bool visible[8];
+	PointEcran ecran[8];
 	for (int i = 0; i < 8; i++) {
 		glm::vec4 monde = model * glm::vec4(SOMMETS[i], 1.0f);  // objet -> monde
 		glm::vec4 vue = view * monde;                           // monde -> vue
-		visible[i] = projeter(vue, projection, ecran[i]);       // vue -> pixels
+		ecran[i] = projeter(vue, projection);                   // vue -> pixels
 	}
 
 	ofSetColor(couleur);
 	ofSetLineWidth(2);
 	for (int i = 0; i < 12; i++) {
-		int ia = ARETES[i][0];
-		int ib = ARETES[i][1];
-		if (visible[ia] && visible[ib]) {
-			ofDrawLine(ecran[ia].x, ecran[ia].y, ecran[ib].x, ecran[ib].y);
+		PointEcran a = ecran[ARETES[i][0]];
+		PointEcran b = ecran[ARETES[i][1]];
+		if (a.visible && b.visible) {
+			ofDrawLine(a.pixel.x, a.pixel.y, b.pixel.x, b.pixel.y);
 		}
-	}
-
-	// Cercle jaune sur le sommet suivi
-	if (suivreSommet && visible[SOMMET_SUIVI]) {
-		ofSetColor(255, 200, 0);
-		ofNoFill();
-		ofDrawCircle(ecran[SOMMET_SUIVI].x, ecran[SOMMET_SUIVI].y, 8);
-		ofFill();
 	}
 }
 ```
@@ -121,28 +122,28 @@ void ofApp::dessinerCube(const glm::mat4& model, const glm::mat4& view,
 Et `dessinerGrille` :
 
 ```cpp
-void ofApp::dessinerGrille(const glm::mat4& view, const glm::mat4& projection) {
+void ofApp::dessinerGrille(glm::mat4 view, glm::mat4 projection) {
 	ofSetColor(70);
 	ofSetLineWidth(1);
 	for (int i = -5; i <= 5; i++) {
-		glm::vec2 a, b;
-		if (projeter(view * glm::vec4(i, -1.5f, -5, 1), projection, a) &&
-			projeter(view * glm::vec4(i, -1.5f,  5, 1), projection, b)) {
-			ofDrawLine(a.x, a.y, b.x, b.y);
+		PointEcran a = projeter(view * glm::vec4(i, -1.5f, -5, 1), projection);
+		PointEcran b = projeter(view * glm::vec4(i, -1.5f,  5, 1), projection);
+		if (a.visible && b.visible) {
+			ofDrawLine(a.pixel.x, a.pixel.y, b.pixel.x, b.pixel.y);
 		}
-		if (projeter(view * glm::vec4(-5, -1.5f, i, 1), projection, a) &&
-			projeter(view * glm::vec4( 5, -1.5f, i, 1), projection, b)) {
-			ofDrawLine(a.x, a.y, b.x, b.y);
+
+		PointEcran c = projeter(view * glm::vec4(-5, -1.5f, i, 1), projection);
+		PointEcran d = projeter(view * glm::vec4( 5, -1.5f, i, 1), projection);
+		if (c.visible && d.visible) {
+			ofDrawLine(c.pixel.x, c.pixel.y, d.pixel.x, d.pixel.y);
 		}
 	}
 }
 ```
 
-**`dessinerCube`** fait maintenant tout le trajet. `projeter` remplace `versEcranNaif` : elle remplit `ecran[i]` **et** dit si le sommet est devant la caméra ; le tableau `visible[8]` garde cette réponse pour chaque sommet. Une arête n'est dessinée que si **ses deux bouts** sont visibles : `&&`, « et » (cours 06 bis). Les variables de la boucle des arêtes changent encore de nom (`ia`, `ib` : les **indices** des deux sommets) et la boucle lit directement `ecran[ia]` : même travail qu'avant.
+**`dessinerCube`** fait maintenant tout le trajet. `ecran` devient un tableau de **`PointEcran`** : pour chaque sommet, `projeter` renvoie à la fois le pixel et la visibilité. Une arête n'est dessinée que si **ses deux bouts** sont visibles : `&&`, « et » (cours 06 bis). Les deux bouts s'appellent de nouveau `a` et `b`, comme en 0B ; on lit leur position dans le champ `pixel`.
 
-Le **cercle jaune** de 0B revient, cette fois sur le sommet **projeté**. Le paramètre `suivreSommet` dit si ce cube-là porte le cercle : on passera `true` pour le cube A, `false` pour le cube B.
-
-**`dessinerGrille`** : les mêmes lignes qu'en 0C, mais chaque bout passe par `projeter`, et une ligne n'est tracée que si ses deux bouts sont devant la caméra. `glm::vec2 a, b;` déclare les deux variables d'un coup ; `projeter` les remplit. Le `&&` s'arrête au premier `false` : si le premier bout est derrière la caméra, le second n'est même pas calculé.
+**`dessinerGrille`** : la même structure qu'en 0C (`a` et `b` pour une direction, `c` et `d` pour l'autre), mais chaque bout passe par `projeter`, et une ligne n'est tracée que si ses deux bouts sont devant la caméra. Seul le type change : `glm::vec2` devient `PointEcran`.
 
 > **Essaie** : rien à lancer, le programme ne compile pas encore. Relis les deux fonctions et repère, dans chacune, les endroits où un segment peut ne **pas** être dessiné.
 
@@ -154,7 +155,7 @@ Dans `ofApp.h`, à la fin de la section `private`, sous les variables de la cam�
 	bool ortho = false;
 ```
 
-Elle retient la projection choisie ; on s'en sert vraiment à l'étape 4. Dans `ofApp.cpp`, remplace **tout** `draw()` (l'étape 5 y ajoutera une ligne) :
+Elle retient la projection choisie ; on s'en sert vraiment à l'étape 4. Dans `ofApp.cpp`, remplace **tout** `draw()` :
 
 ```cpp
 void ofApp::draw() {
@@ -198,8 +199,8 @@ void ofApp::draw() {
 
 	// --- Dessin ---
 	dessinerGrille(view, projection);
-	dessinerCube(modelA, view, projection, ofColor(255), true);
-	dessinerCube(modelB, view, projection, ofColor(100, 180, 255), false);
+	dessinerCube(modelA, view, projection, ofColor(255));
+	dessinerCube(modelB, view, projection, ofColor(100, 180, 255));
 
 	// --- Informations ---
 	ofSetColor(200);
@@ -264,76 +265,13 @@ L'orthographique sert là où les distances doivent rester mesurables : plans d'
 
 > **Essaie** : sans bouger la souris ni la caméra, bascule avec O et compare : même caméra, seule la projection change. En orthographique, la grille ne fuit plus ; W et S n'ont de nouveau plus d'effet. Pourquoi ?
 
-## 5. Étape 5 — le trajet complet d'un sommet
-
-Dernière pièce : afficher toutes les étapes du trajet du sommet 3. Dans `ofApp.h`, sous `afficherMatrice` :
-
-```cpp
-	void afficherTrajet(const glm::mat4& model, const glm::mat4& view,
-		const glm::mat4& projection, float x, float y);
-```
-
-Dans `ofApp.cpp`, la version `glm::vec4` de `formater` revient, identique à 0B, sous la version `float` :
-
-```cpp
-static std::string formater(const glm::vec4& v) {
-	return "(" + formater(v.x) + " " + formater(v.y) + " "
-		+ formater(v.z) + " " + formater(v.w) + ")";
-}
-```
-
-Tout en bas du fichier, sous `afficherMatrice` :
-
-```cpp
-void ofApp::afficherTrajet(const glm::mat4& model, const glm::mat4& view,
-	const glm::mat4& projection, float x, float y) {
-
-	glm::vec4 objet(SOMMETS[SOMMET_SUIVI], 1.0f);
-	glm::vec4 monde = model * objet;
-	glm::vec4 vue = view * monde;
-	glm::vec4 clip = projection * vue;
-	glm::vec4 ndc = clip / clip.w;
-	glm::vec2 pixel;
-	bool visible = projeter(vue, projection, pixel);
-
-	ofSetColor(255, 200, 0);
-	ofDrawBitmapString("Trajet du sommet " + ofToString(SOMMET_SUIVI) + " du cube A", x, y);
-	ofSetColor(200);
-	ofDrawBitmapString("objet              " + formater(objet), x, y + 14);
-	ofDrawBitmapString("monde  = M * objet " + formater(monde), x, y + 28);
-	ofDrawBitmapString("vue    = V * monde " + formater(vue), x, y + 42);
-	ofDrawBitmapString("clip   = P * vue   " + formater(clip), x, y + 56);
-	ofDrawBitmapString("NDC    = clip / w  " + formater(ndc), x, y + 70);
-	ofDrawBitmapString(visible
-		? "pixel              (" + ofToString(pixel.x, 0) + ", " + ofToString(pixel.y, 0) + ")"
-		: "pixel              (derriere la camera)", x, y + 84);
-}
-```
-
-Et dans `draw()`, sous les trois `afficherMatrice` :
-
-```cpp
-	afficherTrajet(modelA, view, projection, 20, hauteur - 112);
-```
-
-En bas à gauche, en jaune puis en gris, la carte du trajet d'un sommet, ligne par ligne, avec les vrais nombres.
-
-- Une variable **par étape** du trajet : on garde chaque résultat intermédiaire pour l'afficher. La colonne de gauche se lit de haut en bas : objet, monde, vue, clip, NDC, pixel. C'est tout le pipeline.
-- `ndc = clip / clip.w` : ici on divise le `glm::vec4` entier, `w` compris, qui devient donc 1.
-- `projeter` refait le calcul jusqu'au pixel, et dit si le sommet est visible : sinon, la dernière ligne l'annonce.
-- La dernière instruction utilise `? :` pour choisir entre deux textes, écrite sur trois lignes pour rester lisible.
-
-Regarde les colonnes : le `w` vaut 1 en objet, en monde et en vue ; en clip, il vaut la distance (le `z` de la vue, sans le signe moins) ; en NDC, il revient à 1. Et les `x` et `y` des NDC sont petits, entre −1 et 1.
-
-> **Essaie** : appuie sur O. En orthographique, le `w` de clip reste à 1. Reviens en perspective et éloigne la caméra avec S : le `w` de clip grandit, les NDC rétrécissent vers 0, le cube rapetisse. C'est la division par `w`, en direct.
-
 ## Exercices
 
-1. **Lire avant de lancer** — dans l'espace vue, le sommet suivi a `z = -8`. Avec la dernière ligne de PROJECTION, `0 0 -1 0`, que vaut le `w` de clip ? Et en orthographique ? Vérifie avec le trajet affiché : au lancement, le `z` de vue du sommet suivi est tout proche de −8.
+1. **Lire avant de lancer** — la caméra démarre à 8 unités de l'origine du monde, qu'elle regarde : dans l'espace vue, l'origine a donc `z = -8`. Avec la dernière ligne de PROJECTION, `0 0 -1 0`, que vaut son `w` de clip ? Et en orthographique, avec la dernière ligne de `glm::ortho` ? Tu pourras le vérifier en 0E, qui affiche le `w` d'un sommet.
 
 2. **Le champ de vision** — passe le champ de vision de 45 à 90 degrés, puis à 20. Que deviennent les cubes, et la fuite de la grille ? Un grand champ, c'est un **grand-angle** ; un champ étroit, un **téléobjectif**. Cherche le réglage qui te paraît le plus naturel.
 
-3. **Le plan lointain** — passe le plan lointain de 100 à 10, puis éloigne la caméra (S) en regardant le `z` des NDC du sommet suivi. Quand dépasse-t-il 1 ? Le cube est-il encore dessiné ? Un vrai GPU ne le dessinerait plus : ajoute ce test à `projeter`, juste après le calcul des NDC.
+3. **Le plan lointain** — passe le plan lointain de 100 à 10, puis éloigne la caméra (S). Le cube est-il encore dessiné ? Au-delà du plan lointain, le `z` des NDC dépasse 1, et un vrai GPU ne dessinerait plus le point. Ajoute ce test à `projeter`, juste après le calcul des NDC : dans ce cas, le résultat repart **invisible**. Que voit-on maintenant en s'éloignant ?
 
 4. **L'effet Vertigo** *(plus costaud)* — le *dolly zoom* du cinéma : la caméra recule pendant que l'objectif zoome, si bien que le sujet garde la même taille et que le décor, derrière, se déforme. Fais que le champ de vision dépende de `camDistance` : la hauteur visible à la distance `d` vaut `2 * d * tan(champ / 2)` ; garde-la constante, égale à sa valeur pour `d = 8` et un champ de 45 degrés, et tires-en le champ avec `atan`. Attention, `atan` renvoie des radians : pas de `glm::radians` sur le résultat. Puis tiens W et S.
 
@@ -346,8 +284,8 @@ Regarde les colonnes : le `w` vaut 1 en objet, en monde et en vue ; en clip, il 
 - `glm::ortho` : `w` reste à 1, pas de perspective, la distance ne change pas la taille. L'affichage naïf était déjà de l'orthographique.
 - Un point derrière la caméra (`z` de vue ≥ 0) ne se projette pas : on ignore le segment ; le GPU, lui, le coupe (*clipping*).
 - `keyPressed` : une fois par appui ; `ofGetKeyPressed` : tant qu'on appuie.
-- Un paramètre `glm::vec2& pixel` sans `const` : la fonction écrit dans la variable de l'appelant.
+- Plusieurs résultats à rendre : une `struct` (`PointEcran`) que la fonction **renvoie**. Les paramètres, eux, restent des copies.
 
 ## Le code de l'étape
 
-L'état final est dans [`cube_0d_projection/ofApp.h`](../cube_0d_projection/ofApp.h) et [`cube_0d_projection/ofApp.cpp`](../cube_0d_projection/ofApp.cpp) : la référence téléchargeable. `setup()`, `update()`, `formater(float)` et `afficherMatrice` n'ont pas changé depuis 0C ; dans le `.h` de référence, les variables de la caméra ont simplement perdu leurs commentaires.
+L'état final est dans [`cube_0d_projection/ofApp.h`](../cube_0d_projection/ofApp.h) et [`cube_0d_projection/ofApp.cpp`](../cube_0d_projection/ofApp.cpp) : la référence téléchargeable. `setup()`, `update()`, `formater` et `afficherMatrice` n'ont pas changé depuis 0C ; dans le `.h` de référence, les variables de la caméra ont simplement perdu leurs commentaires.

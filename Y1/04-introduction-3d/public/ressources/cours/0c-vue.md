@@ -58,7 +58,7 @@ Les pas sont comptés **par frame** (1 degré par frame) et non par seconde : co
 Dans `ofApp.h`, `dessinerCube` reçoit une matrice de plus. Remplace sa déclaration par :
 
 ```cpp
-	void dessinerCube(const glm::mat4& model, const glm::mat4& view, const ofColor& couleur);
+	void dessinerCube(glm::mat4 model, glm::mat4 view, ofColor couleur);
 ```
 
 Dans `ofApp.cpp`, trois retouches en haut du fichier :
@@ -72,12 +72,12 @@ Dans `ofApp.cpp`, trois retouches en haut du fichier :
 - **supprime** `constexpr int SOMMET_SUIVI = 3;` ;
 - **supprime** la version `glm::vec4` de `formater` (garde la version `float`).
 
-Le sommet suivi et la seconde `formater` ne servent plus dans cette étape ; ils reviendront en 0D.
+Le sommet suivi et la seconde `formater` ne servent plus dans cette étape ; ils reviendront en 0E.
 
 Remplace `dessinerCube` par sa nouvelle version :
 
 ```cpp
-void ofApp::dessinerCube(const glm::mat4& model, const glm::mat4& view, const ofColor& couleur) {
+void ofApp::dessinerCube(glm::mat4 model, glm::mat4 view, ofColor couleur) {
 	glm::vec2 ecran[8];
 	for (int i = 0; i < 8; i++) {
 		glm::vec4 monde = model * glm::vec4(SOMMETS[i], 1.0f);  // objet -> monde
@@ -167,13 +167,13 @@ C'est le train à l'arrêt en gare : quand le train d'à côté démarre, on ne 
 Sans repère, une caméra qui tourne autour de deux cubes immobiles est difficile à lire. Ajoutons un sol. Dans `ofApp.h`, sous `dessinerCube` :
 
 ```cpp
-	void dessinerGrille(const glm::mat4& view);
+	void dessinerGrille(glm::mat4 view);
 ```
 
 Dans `ofApp.cpp`, sous `dessinerCube` :
 
 ```cpp
-void ofApp::dessinerGrille(const glm::mat4& view) {
+void ofApp::dessinerGrille(glm::mat4 view) {
 	// Un sol en coordonnees MONDE (pas de matrice model) :
 	// 11 lignes dans chaque direction, a y = -1.5
 	ofSetColor(70);

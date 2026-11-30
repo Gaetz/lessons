@@ -257,7 +257,7 @@ breadcrumb: 4 — L'image et ses pixels / Cours 11
 
 # Étape 2 — la machine : une boucle dans une boucle
 
-```cpp {1-11|13-15}
+```cpp {1-11|13-15|all}
 void ofApp::update() {
     parametre = mouseX / (float)ofGetWidth();      // 0 à gauche, 1 à droite
 
@@ -354,7 +354,7 @@ breadcrumb: 4 — L'image et ses pixels / Cours 11
 
 # Étape 4 — les premières recettes : `switch` et `return`
 
-```cpp {1-3|5-16}
+```cpp {1-3|5-16|all}
 ofColor ofApp::filtre(ofColor c, float p) {
     float r = c.r;   float g = c.g;   float b = c.b;    // copier en float AVANT
     float luminance = 0.299f * r + 0.587f * g + 0.114f * b;

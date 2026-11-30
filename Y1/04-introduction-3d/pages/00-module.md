@@ -24,7 +24,7 @@ breadcrumb: Le module
 
 <v-clicks>
 
-- **1 — Le pipeline à la main** <span class="op-60 text-sm">objet, monde, vue, projection : un sommet jusqu'au pixel (0A-0D)</span>
+- **1 — Le pipeline à la main** <span class="op-60 text-sm">objet, monde, vue, projection : un sommet jusqu'au pixel (0A-0E)</span>
 - **2 — Le cube avec le GPU** <span class="op-60 text-sm">caméra, arêtes, faces, lumière, shader (1A-1F)</span>
 - **3 — Le vaisseau** <span class="op-60 text-sm">un petit jeu 3D, de l'espace vide aux particules (étapes 1-6)</span>
 - **4 — Introduction à Unity : coder une horloge 3D** <span class="op-60 text-sm">objets, composants, hiérarchie, un script C# (U1-U10)</span>
@@ -96,7 +96,7 @@ clicks: 3
 Le but du module, montré d'entrée. Ce dessin n'est pas fait à la main :
 les positions sont calculées par le composant avec exactement le trajet de
 la diapo précédente (lookAt, perspective 45°, division, viewport).
-Un clic par bloc : les sommets (0A-0D), les arêtes (1B), les faces (1C).
+Un clic par bloc : les sommets (0A-0E), les arêtes (1B), les faces (1C).
 Dernier clic : les lignes de fuite. Personne ne les a programmées, elles
 sortent toutes seules de la division par w. C'est la phrase à retenir.
 -->

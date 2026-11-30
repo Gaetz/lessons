@@ -1,9 +1,9 @@
 # Cours 1A — La fenêtre et la caméra
 
-> **Avant** : étapes 0A à 0D (les matrices MODEL, VIEW et PROJECTION calculées avec glm) ; *Code et pixels*, cours 07 (une fonction à nous, annoncée dans le `.h`).
+> **Avant** : étapes 0A à 0E (les matrices MODEL, VIEW et PROJECTION calculées avec glm) ; *Code et pixels*, cours 07 (une fonction à nous, annoncée dans le `.h`).
 > **Comment travailler** : un projet openFrameworks **neuf**, créé avec le Project Generator ; tu remplaces le contenu de `main.cpp`, `ofApp.h` et `ofApp.cpp`, par versions successives. `cube_1a_fenetre/ofApp.h` / `ofApp.cpp` : la référence téléchargeable de l'état final ; le `main.cpp` commun est à la racine du dossier ressources.
 
-Aux étapes 0A à 0D, on a tout calculé à la main : la matrice MODEL qui place l'objet, la matrice VIEW de la caméra, la matrice PROJECTION de la perspective, puis la division par w et le passage aux pixels. Ce bloc confie ce travail aux outils, en sachant ce qu'ils font. Premier outil : une **caméra** openFrameworks, qui construit pour nous VIEW et PROJECTION. Le résultat : trois axes colorés, vus en perspective, qui tournent avec la souris.
+Aux étapes 0A à 0E, on a tout calculé à la main : la matrice MODEL qui place l'objet, la matrice VIEW de la caméra, la matrice PROJECTION de la perspective, puis la division par w et le passage aux pixels. Ce bloc confie ce travail aux outils, en sachant ce qu'ils font. Premier outil : une **caméra** openFrameworks, qui construit pour nous VIEW et PROJECTION. Le résultat : trois axes colorés, vus en perspective, qui tournent avec la souris.
 
 ![Les trois axes X rouge, Y vert, Z bleu, vus en perspective sur fond gris très sombre](../img/1a-fenetre.png)
 

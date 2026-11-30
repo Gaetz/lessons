@@ -115,7 +115,7 @@ breadcrumb: 3 — Le vaisseau / Étape 1
 
 ::right::
 
-```cpp {2-3|5-10|12-18}
+```cpp {2-3|5-10|12-18|all}
 void ofApp::setup() {
 	ofSetFrameRate(60);
 	ofBackground(5, 3, 20);
@@ -203,7 +203,7 @@ breadcrumb: 3 — Le vaisseau / Étape 1
 
 ::right::
 
-```cpp {2-5|7-15|17-19}
+```cpp {2-5|7-15|17-19|all}
 void ofApp::dessinerEtoiles() {
 	float defilement = frame * 0.2f;
 
@@ -322,7 +322,7 @@ breadcrumb: 3 — Le vaisseau / Étape 2
 
 # Le modèle : des triangles en liste
 
-```cpp {1-10|12-17}
+```cpp {1-10|12-17|all}
 static const std::vector<glm::vec3> VAISSEAU_CORPS = {
 	// Dessous
 	{ 0.0f,  0.0f, -1.5f}, {-0.5f, -0.2f,  0.5f}, { 0.5f, -0.2f,  0.5f},
@@ -897,7 +897,7 @@ breadcrumb: 3 — Le vaisseau / Étape 4
 
 # `update()` — apparaître, avancer
 
-```cpp {5-11|13-16|18}
+```cpp {5-11|13-16|18|all}
 void ofApp::update() {
 	// ... (frame, vaisseau, boucle des tirs : inchangés depuis l'étape 3)
 	ofRemove(tirs, [](const glm::vec3& t) { return t.z < -80.0f; });
@@ -1024,7 +1024,7 @@ breadcrumb: 3 — Le vaisseau / Étape 4
 
 # `verifierCollisions()` (1/2) — marquer
 
-```cpp {2-3|5-6|7-9|10-15}
+```cpp {2-3|5-6|7-9|10-15|all}
 void ofApp::verifierCollisions() {
 	std::vector<bool> tirConsomme(tirs.size(), false);
 	std::vector<bool> ennemiTouche(ennemis.size(), false);
@@ -1312,7 +1312,7 @@ breadcrumb: 3 — Le vaisseau / Étape 5
 
 # `update()` — tout s'arrête au game over
 
-```cpp {2-4|6-8|10-13|15-24}
+```cpp {2-4|6-8|10-13|15-24|all}
 void ofApp::update() {
 	if (jeu.gameOver) {
 		return;
@@ -1359,7 +1359,7 @@ breadcrumb: 3 — Le vaisseau / Étape 5
 
 # `verifierCollisions()` (1/3) — tirs contre ennemis
 
-```cpp {2,3,5,6,10,13}
+```cpp {2,3,5,6,10,13|all}
 void ofApp::verifierCollisions() {
 	std::vector<bool> tirConsomme(jeu.tirs.size(), false);
 	std::vector<bool> ennemiTouche(jeu.ennemis.size(), false);
@@ -1599,7 +1599,7 @@ breadcrumb: 3 — Le vaisseau / Étape 5
 
 # `dessinerGameOver()` — l'écran de fin
 
-```cpp {2-3|5-6|8-12|14-16}
+```cpp {2-3|5-6|8-12|14-16|all}
 void ofApp::dessinerGameOver() {
 	float cx = ofGetWidth() / 2.0f;
 	float cy = ofGetHeight() / 2.0f;

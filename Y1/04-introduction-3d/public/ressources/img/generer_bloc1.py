@@ -1,17 +1,17 @@
 """
-Images du bloc 1 (étapes 0A à 0D) : on refait, en Python, le draw() de
+Images du bloc 1 (étapes 0A à 0E) : on refait, en Python, le draw() de
 chaque programme cube_0*_*/ofApp.cpp, avec ses couleurs, ses épaisseurs
 et ses textes d'aide.
 
     python generer_bloc1.py        (depuis public/ressources/img)
 
 Écrit 0a-objet.png, 0b-monde.png, 0c-vue.png, 0d-projection.png et
-0d-ortho.png (0D après un appui sur O).
+0d-ortho.png (0D après un appui sur O), 0e-trajet.png.
 
 Instant choisi pour ce qui dépend de l'utilisateur ou du temps :
-  - souris en (500, 350)  -> angleY = 45°, angleX = 30° (cubes A de 0B et 0D) ;
+  - souris en (500, 350)  -> angleY = 45°, angleX = 30° (cubes A de 0B, 0D et 0E) ;
   - ofGetElapsedTimef() = 0.4 s  -> le cube B a tourné de 0.4 radian ;
-  - caméra (0C, 0D) : valeurs initiales du .h, aucune touche enfoncée
+  - caméra (0C, 0D, 0E) : valeurs initiales du .h, aucune touche enfoncée
     (camAngle = 0, camHauteur = 3, camDistance = 8).
 """
 import numpy as np
@@ -201,7 +201,7 @@ def projeter(vue, projection):
     return ((ndc[0] + 1) * 0.5 * LARGEUR, (1 - ndc[1]) * 0.5 * HAUTEUR)
 
 
-def etape_0d(est_ortho, nom):
+def etape_0d(est_ortho, nom, trajet=False):
     c = Canvas()
     E = 50.0
     model_a = model_a_souris()
@@ -223,24 +223,34 @@ def etape_0d(est_ortho, nom):
             if a and b:
                 c.line(a, b, (70, 70, 70), 1)
 
-    def dessiner_cube(model, couleur, suivre):
+    def dessiner_cube(model, couleur):
         ecran = [projeter(view @ model @ h(p), projection) for p in SOMMETS]
         for a, b in ARETES:
             if ecran[a] and ecran[b]:
                 c.line(ecran[a], ecran[b], couleur, 2)
-        if suivre and ecran[SOMMET_SUIVI]:
-            c.circle(ecran[SOMMET_SUIVI], 8, JAUNE, plein=False, largeur=2)
 
-    dessiner_cube(model_a, BLANC, True)
-    dessiner_cube(mb, BLEU_B, False)
+    dessiner_cube(model_a, BLANC)
+    dessiner_cube(mb, BLEU_B)
 
-    c.text(20, 20, "ETAPE 0D - Projection : " + ("ORTHOGRAPHIQUE" if est_ortho else "PERSPECTIVE"),
+    titre = "ETAPE 0E - Trajet d'un sommet : " if trajet else "ETAPE 0D - Projection : "
+    c.text(20, 20, titre + ("ORTHOGRAPHIQUE" if est_ortho else "PERSPECTIVE"),
            GRIS_TEXTE)
     afficher_matrice(c, "MODEL (cube A)", model_a, 20, 44)
     afficher_matrice(c, "VIEW", view, 290, 44)
     afficher_matrice(c, "PROJECTION", projection, 560, 44)
 
-    # afficherTrajet(modelA, view, projection, 20, hauteur - 112)
+    if trajet:
+        afficher_trajet(c, model_a, view, projection)
+
+    c.text(20, HAUTEUR - 12, "Souris : cube A   Fleches : camera   W/S : distance   O : ortho",
+           (150, 150, 150))
+    c.save(nom)
+
+
+# ------------------------------------------------------------------- 0E
+
+def afficher_trajet(c, model_a, view, projection):
+    """afficherTrajet(modelA, view, projection, 20, hauteur - 112) de 0E."""
     x, y = 20, HAUTEUR - 112
     objet = h(SOMMETS[SOMMET_SUIVI])
     monde = model_a @ objet
@@ -248,6 +258,8 @@ def etape_0d(est_ortho, nom):
     clip = projection @ vue
     ndc = clip / clip[3]
     pixel = projeter(vue, projection)
+    if pixel:
+        c.circle(pixel, 8, JAUNE, plein=False, largeur=2)
     c.text(x, y, f"Trajet du sommet {SOMMET_SUIVI} du cube A", JAUNE)
     c.text(x, y + 14, "objet              " + formater4(objet), GRIS_TEXTE)
     c.text(x, y + 28, "monde  = M * objet " + formater4(monde), GRIS_TEXTE)
@@ -257,10 +269,6 @@ def etape_0d(est_ortho, nom):
     c.text(x, y + 84, f"pixel              ({pixel[0]:.0f}, {pixel[1]:.0f})" if pixel
            else "pixel              (derriere la camera)", GRIS_TEXTE)
 
-    c.text(20, HAUTEUR - 12, "Souris : cube A   Fleches : camera   W/S : distance   O : ortho",
-           (150, 150, 150))
-    c.save(nom)
-
 
 if __name__ == "__main__":
     etape_0a()
@@ -268,3 +276,4 @@ if __name__ == "__main__":
     etape_0c()
     etape_0d(False, "0d-projection.png")
     etape_0d(True, "0d-ortho.png")
+    etape_0d(False, "0e-trajet.png", trajet=True)

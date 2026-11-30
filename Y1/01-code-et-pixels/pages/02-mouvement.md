@@ -650,7 +650,7 @@ breadcrumb: 2 — Le mouvement / Cours 07
 
 # Étape `forme()` — tout se déduit de `i` et `t`
 
-```cpp {1-2|4-7|9-17}
+```cpp {1-2|4-7|9-17|all}
 void ofApp::forme(float x, float y, int i, float t, float r, float g, float b) {
     float offset = i * 10;                        // 0 → 240 le long de la traînée
 

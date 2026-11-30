@@ -38,7 +38,7 @@ static const int ARETES[12][2] = {
 constexpr float ECHELLE = 80.0f;
 constexpr int SOMMET_SUIVI = 3;
 
-static glm::vec2 versEcranNaif(const glm::vec3& p) {
+static glm::vec2 versEcranNaif(glm::vec3 p) {
 	return glm::vec2(
 		ofGetWidth() / 2.0f + p.x * ECHELLE,
 		ofGetHeight() / 2.0f - p.y * ECHELLE
@@ -53,7 +53,7 @@ static std::string formater(float v) {
 	return s;
 }
 
-static std::string formater(const glm::vec4& v) {
+static std::string formater(glm::vec4 v) {
 	return "(" + formater(v.x) + " " + formater(v.y) + " "
 		+ formater(v.z) + " " + formater(v.w) + ")";
 }
@@ -119,7 +119,7 @@ void ofApp::draw() {
 	ofFill();
 }
 
-void ofApp::dessinerCube(const glm::mat4& model, const ofColor& couleur) {
+void ofApp::dessinerCube(glm::mat4 model, ofColor couleur) {
 	glm::vec2 ecran[8];
 	for (int i = 0; i < 8; i++) {
 		// Objet -> Monde
@@ -141,7 +141,7 @@ void ofApp::dessinerCube(const glm::mat4& model, const ofColor& couleur) {
 	}
 }
 
-void ofApp::afficherMatrice(const std::string& nom, const glm::mat4& m, float x, float y) {
+void ofApp::afficherMatrice(std::string nom, glm::mat4 m, float x, float y) {
 	ofSetColor(200);
 	ofDrawBitmapString(nom, x, y);
 	// glm range ses matrices par COLONNE : m[colonne][ligne]

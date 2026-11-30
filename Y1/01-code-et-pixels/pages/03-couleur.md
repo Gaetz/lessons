@@ -132,7 +132,7 @@ breadcrumb: 3 — La couleur / Cours 09
 
 # Étape 1 — voir les trois axes
 
-```cpp {1-2|4-5|7-14}
+```cpp {1-2|4-5|7-14|all}
 float largeur = ofGetWidth();
 float teinteChoisie = mouseX / largeur * 255;   // la souris choisit la teinte
 
@@ -172,7 +172,7 @@ breadcrumb: 3 — La couleur / Cours 09
 
 # Étape 2 — animer une teinte : cosinus contre HSB
 
-```cpp {1-6|8-11}
+```cpp {1-6|8-11|all}
 // la méthode du cours 07 : trois cosinus déphasés
 float r = (cos(t * 1.2f)  / 2 + 0.5f) * 255;
 float g = (cos(t * 1.0f)  / 2 + 0.5f) * 255;

@@ -11,9 +11,9 @@ public:
 	void draw() override;
 
 private:
-	void dessinerCube(const glm::mat4& model, const glm::mat4& view, const ofColor& couleur);
-	void dessinerGrille(const glm::mat4& view);
-	void afficherMatrice(const std::string& nom, const glm::mat4& m, float x, float y);
+	void dessinerCube(glm::mat4 model, glm::mat4 view, ofColor couleur);
+	void dessinerGrille(glm::mat4 view);
+	void afficherMatrice(std::string nom, glm::mat4 m, float x, float y);
 
 	// Position de la camera, en coordonnees "orbite"
 	float camAngle = 0.0f;     // degres, autour de l'axe Y

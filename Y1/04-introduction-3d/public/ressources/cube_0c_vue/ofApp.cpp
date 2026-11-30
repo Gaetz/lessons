@@ -37,7 +37,7 @@ static const int ARETES[12][2] = {
 
 constexpr float ECHELLE = 50.0f;  // un peu plus petit : la scene est plus grande
 
-static glm::vec2 versEcranNaif(const glm::vec3& p) {
+static glm::vec2 versEcranNaif(glm::vec3 p) {
 	return glm::vec2(
 		ofGetWidth() / 2.0f + p.x * ECHELLE,
 		ofGetHeight() / 2.0f - p.y * ECHELLE
@@ -121,7 +121,7 @@ void ofApp::draw() {
 		20, y + 42);
 }
 
-void ofApp::dessinerCube(const glm::mat4& model, const glm::mat4& view, const ofColor& couleur) {
+void ofApp::dessinerCube(glm::mat4 model, glm::mat4 view, ofColor couleur) {
 	glm::vec2 ecran[8];
 	for (int i = 0; i < 8; i++) {
 		glm::vec4 monde = model * glm::vec4(SOMMETS[i], 1.0f);  // objet -> monde
@@ -138,7 +138,7 @@ void ofApp::dessinerCube(const glm::mat4& model, const glm::mat4& view, const of
 	}
 }
 
-void ofApp::dessinerGrille(const glm::mat4& view) {
+void ofApp::dessinerGrille(glm::mat4 view) {
 	// Un sol en coordonnees MONDE (pas de matrice model) :
 	// 11 lignes dans chaque direction, a y = -1.5
 	ofSetColor(70);
@@ -154,7 +154,7 @@ void ofApp::dessinerGrille(const glm::mat4& view) {
 	}
 }
 
-void ofApp::afficherMatrice(const std::string& nom, const glm::mat4& m, float x, float y) {
+void ofApp::afficherMatrice(std::string nom, glm::mat4 m, float x, float y) {
 	ofSetColor(200);
 	ofDrawBitmapString(nom, x, y);
 	for (int ligne = 0; ligne < 4; ligne++) {

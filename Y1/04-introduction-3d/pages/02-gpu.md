@@ -22,7 +22,7 @@ breadcrumb: 2 — Le cube avec le GPU / Étape 1A
 # Étape 1A — La fenêtre et la caméra
 
 openFrameworks construit pour nous les matrices
-des étapes 0A à 0D.
+des étapes 0B à 0D.
 
 <div class="mt-4 text-sm">
 
@@ -496,7 +496,7 @@ breadcrumb: 2 — Le cube avec le GPU / Étape 1C
 
 ::right::
 
-```cpp {3-5|7-10|12-18}
+```cpp {3-5|7-10|12-18|all}
 	// ... (fenêtre et caméra : inchangé depuis 1A)
 
 	faces.setMode(OF_PRIMITIVE_TRIANGLES);
@@ -792,7 +792,7 @@ breadcrumb: 2 — Le cube avec le GPU / Étape 1D
 
 # `update()` et la rotation — le clic maintenu
 
-```cpp {1-5|7-17}
+```cpp {1-5|7-17|all}
 void ofApp::update() {
 	if (ofGetMousePressed()) {
 		angleAuto += 1.0f;
@@ -930,7 +930,7 @@ breadcrumb: 2 — Le cube avec le GPU / Étape 1F
 
 ::right::
 
-```cpp {6}
+```cpp {6|all}
 #include "ofMain.h"
 #include "ofApp.h"
 

@@ -11,6 +11,6 @@ public:
 	void draw() override;
 
 private:
-	void dessinerCube(const glm::mat4& model, const ofColor& couleur);
-	void afficherMatrice(const std::string& nom, const glm::mat4& m, float x, float y);
+	void dessinerCube(glm::mat4 model, ofColor couleur);
+	void afficherMatrice(std::string nom, glm::mat4 m, float x, float y);
 };

@@ -45,7 +45,7 @@ constexpr float ECHELLE = 80.0f;  // pixels par unite
 
 // Conversion naive : coordonnees 3D -> pixels, en ignorant z.
 // Attention : a l'ecran, Y va vers le BAS. On inverse donc y.
-static glm::vec2 versEcranNaif(const glm::vec3& p) {
+static glm::vec2 versEcranNaif(glm::vec3 p) {
 	return glm::vec2(
 		ofGetWidth() / 2.0f + p.x * ECHELLE,
 		ofGetHeight() / 2.0f - p.y * ECHELLE

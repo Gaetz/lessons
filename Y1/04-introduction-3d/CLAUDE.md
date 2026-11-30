@@ -15,7 +15,7 @@ mêmes idées rangées dans un moteur (Unity).
 
     slides.md                couverture + src des pages
     pages/00-module.md       contrat, carte, le trajet d'un sommet, le cube en perspective
-    pages/01-pipeline.md     bloc 1 : étapes 0A-0D (MVP calculé avec glm, dessin 2D)
+    pages/01-pipeline.md     bloc 1 : étapes 0A-0E (MVP calculé avec glm, dessin 2D)
     pages/02-gpu.md          bloc 2 : étapes 1A-1F (ofCamera, ofMesh, ofLight, shader) + statement de clôture
     pages/03-vaisseau.md     bloc 3 : étapes 1-6 du jeu
     pages/04-unity.md        bloc 4 « Introduction à Unity : coder une horloge 3D », étapes U1-U10
@@ -29,6 +29,16 @@ et ses shaders dans `data/shaders/`. Le bloc Unity a un `Clock.cs` par
 étape de code (`unity_u6_composant` … `unity_u10_continu`) ; U1-U5 se font
 dans l'éditeur, sans code.
 
+**Paramètres par copie, jamais de référence** : les étudiants n'ont pas vu
+les références (ni `const &`). Tous les paramètres sont des copies
+(`glm::mat4 view`, `ofColor couleur`) ; une fonction qui doit rendre
+plusieurs résultats renvoie une `struct` (`PointEcran` de `projeter`,
+0D), pas un paramètre `&` qu'elle remplirait. Reste à faire dans le bloc
+vaisseau : `creerMeshTriangles`, `creerExplosion` et les `for (... &)`.
+
+**Dessin et suivi séparés** : 0D dessine, 0E ajoute le suivi du sommet 3
+(`afficherTrajet`, cercle jaune compris) sans toucher au dessin.
+
 **Ne pas renommer ni déplacer** les dossiers d'étape : les diapos les
 lient pour le téléchargement (ligne `ndp-credit`).
 
@@ -41,7 +51,9 @@ Celui de Y1/01 (voir son CLAUDE.md) :
 2. une « mise en place » quand le `.h` change de façon substantielle ;
 3. une diapo par morceau de code, puces à côté ou dessous, ~16 lignes au
    plus par bloc ; au-delà, scinder (1/2, 2/2) ou line-highlight
-   (```cpp {1-4|6-9}```) avec puces statiques ;
+   (```cpp {1-4|6-9|all}```) avec puces statiques. Un surlignage finit
+   **toujours** par `|all` : la dernière étape montre tout le code sans
+   grisé (même un surlignage fixe : `{6|all}`) ;
 4. les diapos de schéma après la diapo de code qu'elles illustrent ;
 5. la ligne de téléchargements sur la **dernière** diapo de l'étape.
 
@@ -53,8 +65,7 @@ premières étapes de bloc (0A, 1A, vaisseau 1) sont montrées en entier.
 Les lignes simplement supprimées sont dites en puce ou en note. Si le
 code d'une étape change, revérifier ses diapos.
 
-Pas encore fait par rapport à Y1/01 : documents de cours par étape
-(markdown + PDF), diapos « À vous ».
+Pas encore fait par rapport à Y1/01 : diapos « À vous ».
 
 ## Images de rendu
 
@@ -138,5 +149,5 @@ Vérifier le rendu sans navigateur : `npx slidev export --format png
   les étudiants n'ont pas vue (`main.cpp`, 1A, vaisseau 1 et 2).
 - Le source se reformate d'une étape à l'autre sans changer de sens
   (tableaux repliés, variables renommées `a`/`b` → `p1`/`p2` → `ia`/`ib`,
-  0C retire du code que 0D remet) : autant de lignes « modifiées » que
+  0C retire du code que 0E remet) : autant de lignes « modifiées » que
   l'étudiant recopie pour rien. À lisser si on retouche le code.

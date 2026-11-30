@@ -140,7 +140,7 @@ breadcrumb: 7 — La couleur avancée / 11a Gamma
 
 # Étape 4 — `calculerImage()` : en linéaire
 
-```cpp {5-6|7-11}
+```cpp {5-6|7-11|all}
 for (int y = 0; y < h; y++) {
     for (int x = 0; x < w; x++) {
         ofColor c = source.getColor(x, y);
@@ -728,7 +728,7 @@ breadcrumb: 7 — La couleur avancée / 11c LUT
 
 # Étape 3 — `construireLut()` (1/2) : 256 tours
 
-```cpp {1-4|6-9|10-14}
+```cpp {1-4|6-9|10-14|all}
 void ofApp::construireLut() {
     for (int i = 0; i < 256; i++) {
         float t = i / 255.0f;              // l'entrée, entre 0 et 1
@@ -766,7 +766,7 @@ breadcrumb: 7 — La couleur avancée / 11c LUT
 
 # Étape 3 — `construireLut()` (2/2) : la force
 
-```cpp {1-9|11-14}
+```cpp {1-9|11-14|all}
         case 3:                            // vintage : noirs relevés à 12 %, blancs plafonnés à 92 %
             r = 0.12f + t * 0.80f + 0.04f; // et un léger voile chaud
             g = 0.12f + t * 0.80f;
@@ -1330,7 +1330,7 @@ breadcrumb: 7 — La couleur avancée / 11e OKLab
 
 # Étape 3 — `versLab()` : simuler l'œil en trois étapes
 
-```cpp {2|3-5|6-11}
+```cpp {2|3-5|6-11|all}
 Lab ofApp::versLab(ofColor c) {
     float r = versLineaire(c.r), g = versLineaire(c.g), bl = versLineaire(c.b);
     float l = 0.4122214708f * r + 0.5363325363f * g + 0.0514459929f * bl;
@@ -1437,7 +1437,7 @@ breadcrumb: 7 — La couleur avancée / 11e OKLab
 
 # Étape 7 — `bande()` : trois dégradés entre A et B
 
-```cpp {3-4|5-10|11-16}
+```cpp {3-4|5-10|11-16|all}
 for (int x = 0; x < w; x++) {
     float p = x / w;
     if (mode == 0) {                          // RGB : une ligne droite dans le cube (cours 09)
@@ -1653,7 +1653,7 @@ breadcrumb: 7 — La couleur avancée / 11f Daltonisme
 
 # Étape 5 — `calculerImage()` : cible et sévérité
 
-```cpp {1-9|10-13|14-19}
+```cpp {1-9|10-13|14-19|all}
 void ofApp::calculerImage() {
     std::vector<float> cible;
     switch (type) {            // les neuf nombres de chaque type : Machado, Oliveira et Fernandes, 2009

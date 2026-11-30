@@ -167,7 +167,7 @@ breadcrumb: 1 — Le pipeline à la main / Étape 0A
 ```cpp
 constexpr float ECHELLE = 80.0f;  // pixels par unité
 
-static glm::vec2 versEcranNaif(const glm::vec3& p) {
+static glm::vec2 versEcranNaif(glm::vec3 p) {
 	return glm::vec2(
 		ofGetWidth() / 2.0f + p.x * ECHELLE,
 		ofGetHeight() / 2.0f - p.y * ECHELLE
@@ -268,7 +268,7 @@ breadcrumb: 1 — Le pipeline à la main / Étape 0A
 
 # `draw()` (3/3) — les sommets et le texte
 
-```cpp {1-12|14-18}
+```cpp {1-12|14-18|all}
 	for (int i = 0; i < 8; i++) {
 		ofSetColor(255, 200, 0);
 		ofDrawCircle(ecran[i].x, ecran[i].y, 4);
@@ -373,8 +373,8 @@ public:
 	void draw() override;
 
 private:
-	void dessinerCube(const glm::mat4& model, const ofColor& couleur);
-	void afficherMatrice(const std::string& nom, const glm::mat4& m, float x, float y);
+	void dessinerCube(glm::mat4 model, ofColor couleur);
+	void afficherMatrice(std::string nom, glm::mat4 m, float x, float y);
 };
 ```
 
@@ -484,7 +484,7 @@ breadcrumb: 1 — Le pipeline à la main / Étape 0B
 # `dessinerCube` — objet → monde
 
 ```cpp
-void ofApp::dessinerCube(const glm::mat4& model, const ofColor& couleur) {
+void ofApp::dessinerCube(glm::mat4 model, ofColor couleur) {
 	glm::vec2 ecran[8];
 	for (int i = 0; i < 8; i++) {
 		glm::vec4 monde = model * glm::vec4(SOMMETS[i], 1.0f);  // objet -> monde
@@ -592,7 +592,7 @@ static std::string formater(float v) {
 	return s;
 }
 
-static std::string formater(const glm::vec4& v) {
+static std::string formater(glm::vec4 v) {
 	return "(" + formater(v.x) + " " + formater(v.y) + " "
 		+ formater(v.z) + " " + formater(v.w) + ")";
 }
@@ -611,7 +611,7 @@ breadcrumb: 1 — Le pipeline à la main / Étape 0B
 # `afficherMatrice` — lire une `glm::mat4`
 
 ```cpp
-void ofApp::afficherMatrice(const std::string& nom, const glm::mat4& m, float x, float y) {
+void ofApp::afficherMatrice(std::string nom, glm::mat4 m, float x, float y) {
 	ofSetColor(200);
 	ofDrawBitmapString(nom, x, y);
 	for (int ligne = 0; ligne < 4; ligne++) {
@@ -733,9 +733,9 @@ public:
 	void draw() override;
 
 private:
-	void dessinerCube(const glm::mat4& model, const glm::mat4& view, const ofColor& couleur);
-	void dessinerGrille(const glm::mat4& view);
-	void afficherMatrice(const std::string& nom, const glm::mat4& m, float x, float y);
+	void dessinerCube(glm::mat4 model, glm::mat4 view, ofColor couleur);
+	void dessinerGrille(glm::mat4 view);
+	void afficherMatrice(std::string nom, glm::mat4 m, float x, float y);
 
 	float camAngle = 0.0f;     // degrés, autour de l'axe Y
 	float camHauteur = 3.0f;
@@ -749,14 +749,14 @@ private:
 
 - `update()` revient : c'est là qu'on lira le clavier
 - La caméra est décrite **en orbite** : un angle autour de Y, une hauteur, une distance à l'origine
-- Dans `ofApp.cpp` : `constexpr float ECHELLE = 50.0f;` (la scène est plus grande) ; `SOMMET_SUIVI` et `formater(const glm::vec4&)` ne servent plus et disparaissent
+- Dans `ofApp.cpp` : `constexpr float ECHELLE = 50.0f;` (la scène est plus grande) ; `SOMMET_SUIVI` et `formater(glm::vec4 v)` ne servent plus et disparaissent
 
 </v-clicks>
 
 </div>
 
 <!--
-Le sommet suivi et la version vec4 de formater reviennent en 0D. La version
+Le sommet suivi et la version vec4 de formater reviendront en 0E. La version
 float de formater, versEcranNaif, setup et afficherMatrice ne changent pas.
 -->
 
@@ -816,7 +816,7 @@ breadcrumb: 1 — Le pipeline à la main / Étape 0C
 
 ::right::
 
-```cpp {1-5|7-12|14-18}
+```cpp {1-5|7-12|14-18|all}
 void ofApp::draw() {
 	glm::mat4 modelA(1.0f);
 	modelA = glm::translate(modelA, glm::vec3(-2, 0, 0));
@@ -877,7 +877,7 @@ breadcrumb: 1 — Le pipeline à la main / Étape 0C
 # `dessinerCube` — une ligne de plus
 
 ```cpp
-void ofApp::dessinerCube(const glm::mat4& model, const glm::mat4& view, const ofColor& couleur) {
+void ofApp::dessinerCube(glm::mat4 model, glm::mat4 view, ofColor couleur) {
 	glm::vec2 ecran[8];
 	for (int i = 0; i < 8; i++) {
 		glm::vec4 monde = model * glm::vec4(SOMMETS[i], 1.0f);  // objet -> monde
@@ -919,7 +919,7 @@ breadcrumb: 1 — Le pipeline à la main / Étape 0C
 # `dessinerGrille` — un sol pour se repérer
 
 ```cpp
-void ofApp::dessinerGrille(const glm::mat4& view) {
+void ofApp::dessinerGrille(glm::mat4 view) {
 	ofSetColor(70);
 	ofSetLineWidth(1);
 	for (int i = -5; i <= 5; i++) {
@@ -957,7 +957,7 @@ breadcrumb: 1 — Le pipeline à la main / Étape 0C
 
 # `draw()` (2/2) — dessiner, et vérifier
 
-```cpp {1-7|9-16}
+```cpp {1-7|9-16|all}
 	dessinerGrille(view);
 	dessinerCube(modelA, view, ofColor(255));
 	dessinerCube(modelB, view, ofColor(100, 180, 255));
@@ -1019,13 +1019,15 @@ fonction.
 ::right::
 
 <div>
-<ZoomImage src="/ressources/img/0d-projection.png" alt="Les deux cubes en perspective au-dessus d'une grille qui fuit vers l'horizon, trois matrices affichées en haut, le trajet d'un sommet en bas" class="w-full object-contain" />
+<ZoomImage src="/ressources/img/0d-projection.png" alt="Les deux cubes en perspective au-dessus d'une grille qui fuit vers l'horizon, trois matrices affichées en haut" class="w-full object-contain" />
 </div>
 
 <!--
 Le cube A tourne de nouveau avec la souris, la caméra se déplace au
 clavier comme en 0C. Comparer l'image avec celle de 0C : même caméra, mais
 la grille fuit vers l'horizon.
+Cette étape ne fait que dessiner. Le suivi du sommet, ses coordonnées dans
+chaque repère, viendra en 0E, une fois la projection en place.
 -->
 
 ---
@@ -1043,12 +1045,10 @@ public:
 	void keyPressed(int key) override;
 
 private:
-	void dessinerCube(const glm::mat4& model, const glm::mat4& view,
-		const glm::mat4& projection, const ofColor& couleur, bool suivreSommet);
-	void dessinerGrille(const glm::mat4& view, const glm::mat4& projection);
+	void dessinerCube(glm::mat4 model, glm::mat4 view, glm::mat4 projection,
+		ofColor couleur);
+	void dessinerGrille(glm::mat4 view, glm::mat4 projection);
 	// ... afficherMatrice (inchangée depuis 0B)
-	void afficherTrajet(const glm::mat4& model, const glm::mat4& view,
-		const glm::mat4& projection, float x, float y);
 
 	// ... camAngle, camHauteur, camDistance (inchangés depuis 0C)
 	bool ortho = false;
@@ -1059,16 +1059,55 @@ private:
 
 <v-clicks>
 
-- `dessinerCube` et `dessinerGrille` reçoivent la `projection` ; `afficherTrajet` montrera le trajet complet d'un sommet
+- `dessinerCube` et `dessinerGrille` reçoivent la `projection`
 - `ortho` retient la projection choisie : perspective au départ
-- Dans `ofApp.cpp` reviennent `constexpr int SOMMET_SUIVI = 3;` et `formater(const glm::vec4&)`, identique à 0B ; `versEcranNaif` disparaît, remplacée par `projeter`
+- Dans `ofApp.cpp`, `versEcranNaif` disparaît, remplacée par `projeter`
 
 </v-clicks>
 
 </div>
 
 <!--
-update(), setup(), afficherMatrice et formater(float) ne changent pas.
+update(), setup(), formater et afficherMatrice ne changent pas.
+Tous les paramètres sont des copies, comme dans Code et pixels : une
+glm::mat4, c'est seize float, la copie ne se voit pas.
+-->
+
+---
+layout: split
+breadcrumb: 1 — Le pipeline à la main / Étape 0D
+---
+
+# `PointEcran` — trois résultats en un
+
+<div class="mt-4 text-sm">
+
+<v-clicks>
+
+- Projeter un point donne **trois** réponses : son `x` et son `y` à l'écran, et s'il est **visible**
+- Une fonction ne renvoie qu'une valeur : on range les trois dans une `struct`, comme la `Move` du cours 08
+- `pixel` porte `x` et `y`, `visible` dit si le point est devant la caméra
+
+</v-clicks>
+
+</div>
+
+::right::
+
+```cpp
+// Le resultat de la projection d'un point : sa position a l'ecran,
+// et s'il est visible (false s'il est derriere la camera).
+struct PointEcran {
+	glm::vec2 pixel;
+	bool visible;
+};
+```
+
+<!--
+À placer en haut d'ofApp.cpp, sous les constantes.
+C'est la règle de Code et pixels : la fonction calcule et renvoie,
+l'appelant se sert du résultat. Pas de paramètre que la fonction
+remplirait à la place de l'appelant.
 -->
 
 ---
@@ -1078,41 +1117,41 @@ breadcrumb: 1 — Le pipeline à la main / Étape 0D
 
 # `projeter` — vue → pixels
 
-```cpp
-static bool projeter(const glm::vec4& vue, const glm::mat4& projection, glm::vec2& pixel) {
+```cpp {1-4|6-8|10-11|13-16|all}
+static PointEcran projeter(glm::vec4 vue, glm::mat4 projection) {
+	PointEcran resultat;
+	resultat.pixel = glm::vec2(0, 0);
+	resultat.visible = false;
+
 	if (vue.z > -0.1f) {   // la caméra regarde vers -Z : devant elle, z < 0
-		return false;
+		return resultat;
 	}
 
 	glm::vec4 clip = projection * vue;          // 1. projection
 	glm::vec3 ndc = glm::vec3(clip) / clip.w;   // 2. division par w
 
-	pixel.x = (ndc.x + 1.0f) * 0.5f * ofGetWidth();    // 3. viewport
-	pixel.y = (1.0f - ndc.y) * 0.5f * ofGetHeight();   //    (Y inversé)
-	return true;
+	resultat.pixel.x = (ndc.x + 1.0f) * 0.5f * ofGetWidth();    // 3. viewport
+	resultat.pixel.y = (1.0f - ndc.y) * 0.5f * ofGetHeight();   //    (Y inversé)
+	resultat.visible = true;
+	return resultat;
 }
 ```
 
 <div class="mt-2 text-sm">
 
-<v-clicks>
-
-- **Projection** : vue → clip, `w` vaut la distance à la caméra
-- **Division par w** : plus un point est loin, plus il se rapproche du centre. La perspective naît **ici**
-- **Viewport** : de [−1, 1] aux pixels de la fenêtre
-
-</v-clicks>
+- Le résultat part **invisible** ; un point derrière la caméra repart tel quel
+- **Projection** : vue → clip, `w` vaut la distance à la caméra. **Division par w** : la perspective naît **ici**
+- **Viewport** : de [−1, 1] aux pixels de la fenêtre ; le point est visible
 
 </div>
 
 <!--
-À placer en haut d'ofApp.cpp, sous les constantes : elle remplace
-versEcranNaif, qu'on peut supprimer.
+Sous PointEcran : elle remplace versEcranNaif, qu'on peut supprimer.
 Le test sur vue.z : un point derrière la caméra n'est pas dessiné. Un vrai
 GPU couperait le segment au bord du champ de vision (le clipping) ; ici on
 ignore simplement le segment.
-glm::vec2& pixel : le & permet à la fonction d'écrire dans la variable de
-l'appelant ; le bool renvoyé dit si le point est visible.
+On remplit les deux champs dès le début : sinon, pour un point invisible,
+pixel contiendrait n'importe quoi.
 -->
 
 ---
@@ -1141,7 +1180,7 @@ breadcrumb: 1 — Le pipeline à la main / Étape 0D
 
 # `draw()` (1/3) — MODEL et VIEW
 
-```cpp {1-3|5-11|13-17}
+```cpp {1-3|5-11|13-17|all}
 void ofApp::draw() {
 	float largeur = ofGetWidth();
 	float hauteur = ofGetHeight();
@@ -1278,67 +1317,35 @@ layout: default
 breadcrumb: 1 — Le pipeline à la main / Étape 0D
 ---
 
-# `dessinerCube` (1/2) — tout le trajet
+# `dessinerCube` — tout le trajet
 
-```cpp
-void ofApp::dessinerCube(const glm::mat4& model, const glm::mat4& view,
-	const glm::mat4& projection, const ofColor& couleur, bool suivreSommet) {
+```cpp {1-9|11-19|all}
+void ofApp::dessinerCube(glm::mat4 model, glm::mat4 view, glm::mat4 projection,
+	ofColor couleur) {
 
-	glm::vec2 ecran[8];
-	bool visible[8];
+	PointEcran ecran[8];
 	for (int i = 0; i < 8; i++) {
 		glm::vec4 monde = model * glm::vec4(SOMMETS[i], 1.0f);  // objet -> monde
 		glm::vec4 vue = view * monde;                           // monde -> vue
-		visible[i] = projeter(vue, projection, ecran[i]);       // vue -> pixels
+		ecran[i] = projeter(vue, projection);                   // vue -> pixels
 	}
-```
 
-<div class="mt-3 text-sm">
-
-<v-clicks>
-
-- `projeter` remplace `versEcranNaif` : elle remplit `ecran[i]` **et** dit si le sommet est devant la caméra
-- `visible[8]` garde cette réponse pour chaque sommet
-
-</v-clicks>
-
-</div>
-
-<!--
-suivreSommet : true pour le cube A seulement, qui porte le cercle jaune.
--->
-
----
-layout: default
-breadcrumb: 1 — Le pipeline à la main / Étape 0D
----
-
-# `dessinerCube` (2/2) — arêtes visibles, sommet suivi
-
-```cpp {1-9|11-17}
 	ofSetColor(couleur);
 	ofSetLineWidth(2);
 	for (int i = 0; i < 12; i++) {
-		int ia = ARETES[i][0];
-		int ib = ARETES[i][1];
-		if (visible[ia] && visible[ib]) {
-			ofDrawLine(ecran[ia].x, ecran[ia].y, ecran[ib].x, ecran[ib].y);
+		PointEcran a = ecran[ARETES[i][0]];
+		PointEcran b = ecran[ARETES[i][1]];
+		if (a.visible && b.visible) {
+			ofDrawLine(a.pixel.x, a.pixel.y, b.pixel.x, b.pixel.y);
 		}
-	}
-
-	if (suivreSommet && visible[SOMMET_SUIVI]) {
-		ofSetColor(255, 200, 0);
-		ofNoFill();
-		ofDrawCircle(ecran[SOMMET_SUIVI].x, ecran[SOMMET_SUIVI].y, 8);
-		ofFill();
 	}
 }
 ```
 
 <div class="mt-2 text-sm">
 
+- `ecran[8]` : un tableau de `PointEcran`, un par sommet, rempli par `projeter`
 - Une arête n'est dessinée que si **ses deux bouts** sont visibles (`&&` : « et »)
-- Le cercle jaune de 0B revient, cette fois sur le sommet projeté
 
 </div>
 
@@ -1358,18 +1365,20 @@ breadcrumb: 1 — Le pipeline à la main / Étape 0D
 # `dessinerGrille` — le sol, projeté
 
 ```cpp
-void ofApp::dessinerGrille(const glm::mat4& view, const glm::mat4& projection) {
+void ofApp::dessinerGrille(glm::mat4 view, glm::mat4 projection) {
 	ofSetColor(70);
 	ofSetLineWidth(1);
 	for (int i = -5; i <= 5; i++) {
-		glm::vec2 a, b;
-		if (projeter(view * glm::vec4(i, -1.5f, -5, 1), projection, a) &&
-			projeter(view * glm::vec4(i, -1.5f,  5, 1), projection, b)) {
-			ofDrawLine(a.x, a.y, b.x, b.y);
+		PointEcran a = projeter(view * glm::vec4(i, -1.5f, -5, 1), projection);
+		PointEcran b = projeter(view * glm::vec4(i, -1.5f,  5, 1), projection);
+		if (a.visible && b.visible) {
+			ofDrawLine(a.pixel.x, a.pixel.y, b.pixel.x, b.pixel.y);
 		}
-		if (projeter(view * glm::vec4(-5, -1.5f, i, 1), projection, a) &&
-			projeter(view * glm::vec4( 5, -1.5f, i, 1), projection, b)) {
-			ofDrawLine(a.x, a.y, b.x, b.y);
+
+		PointEcran c = projeter(view * glm::vec4(-5, -1.5f, i, 1), projection);
+		PointEcran d = projeter(view * glm::vec4( 5, -1.5f, i, 1), projection);
+		if (c.visible && d.visible) {
+			ofDrawLine(c.pixel.x, c.pixel.y, d.pixel.x, d.pixel.y);
 		}
 	}
 }
@@ -1387,8 +1396,8 @@ void ofApp::dessinerGrille(const glm::mat4& view, const glm::mat4& projection) {
 </div>
 
 <!--
-Le && s'arrête au premier false : si le premier bout est derrière la
-caméra, le second n'est même pas calculé.
+La structure de 0C ne bouge pas (a, b pour une direction, c, d pour
+l'autre) : seul le type change, glm::vec2 devient PointEcran.
 -->
 
 ---
@@ -1398,10 +1407,10 @@ breadcrumb: 1 — Le pipeline à la main / Étape 0D
 
 # `draw()` (3/3) — dessiner, afficher
 
-```cpp {1-3|5-11|13-16}
+```cpp {1-3|5-10|12-15|all}
 	dessinerGrille(view, projection);
-	dessinerCube(modelA, view, projection, ofColor(255), true);
-	dessinerCube(modelB, view, projection, ofColor(100, 180, 255), false);
+	dessinerCube(modelA, view, projection, ofColor(255));
+	dessinerCube(modelB, view, projection, ofColor(100, 180, 255));
 
 	ofSetColor(200);
 	ofDrawBitmapString(std::string("ETAPE 0D - Projection : ")
@@ -1409,7 +1418,6 @@ breadcrumb: 1 — Le pipeline à la main / Étape 0D
 	afficherMatrice("MODEL (cube A)", modelA, 20, 44);
 	afficherMatrice("VIEW", view, 290, 44);
 	afficherMatrice("PROJECTION", projection, 560, 44);
-	afficherTrajet(modelA, view, projection, 20, hauteur - 112);
 
 	ofSetColor(150);
 	ofDrawBitmapString("Souris : cube A   Fleches : camera   W/S : distance   O : ortho",
@@ -1419,72 +1427,160 @@ breadcrumb: 1 — Le pipeline à la main / Étape 0D
 
 <div class="mt-2 text-sm">
 
-- Seul le cube A suit son sommet (`true`), le cube B non (`false`)
+- La grille d'abord, les deux cubes par-dessus
 - `std::string(...)` : on ne peut pas coller deux textes entre guillemets avec `+` sans en faire d'abord une `std::string`
 - Les **trois matrices** côte à côte, en haut de l'écran
 
 </div>
 
+<p class="ndp-credit">📄 <a href="/ressources/cube_0d_projection/ofApp.h" download>ofApp.h</a> · <a href="/ressources/cube_0d_projection/ofApp.cpp" download>ofApp.cpp</a></p>
+
 <!--
 ortho ? "ORTHOGRAPHIQUE" : "PERSPECTIVE" : le même ? : que pour le décalage
 des étiquettes en 0A.
+L'image est complète. Reste à regarder ce qui se passe dans les calculs,
+sommet par sommet : c'est l'étape 0E.
+-->
+
+---
+layout: split
+breadcrumb: 1 — Le pipeline à la main / Étape 0E
+---
+
+# Étape 0E — Le trajet d'un sommet
+
+L'image de 0D, et les coordonnées d'un sommet dans
+chaque repère.
+
+<div class="mt-4 text-sm">
+
+<v-clicks>
+
+- Le dessin ne change pas : on **ajoute** un affichage, sans toucher au reste
+- Le sommet 3 du cube A, cerclé de jaune, suivi de l'objet jusqu'au pixel
+- Une ligne par repère : objet, monde, vue, clip, NDC, pixel
+
+</v-clicks>
+
+</div>
+
+::right::
+
+<div>
+<ZoomImage src="/ressources/img/0e-trajet.png" alt="La scène de 0D, un sommet du cube A cerclé de jaune, et en bas à gauche ses coordonnées dans les six repères" class="w-full object-contain" />
+</div>
+
+<!--
+Même scène, même caméra que 0D. Seul ajout : le cercle jaune et les
+lignes en bas à gauche. C'est la carte du trajet du début du module, avec
+les vrais nombres.
 -->
 
 ---
 layout: default
-breadcrumb: 1 — Le pipeline à la main / Étape 0D
+breadcrumb: 1 — Le pipeline à la main / Étape 0E
 ---
 
-# `afficherTrajet` (1/2) — toutes les étapes d'un sommet
+# Mise en place
 
 ```cpp
-void ofApp::afficherTrajet(const glm::mat4& model, const glm::mat4& view,
-	const glm::mat4& projection, float x, float y) {
+// ofApp.h, sous afficherMatrice
+	void afficherTrajet(glm::mat4 model, glm::mat4 view, glm::mat4 projection,
+		float x, float y);
 
-	glm::vec4 objet(SOMMETS[SOMMET_SUIVI], 1.0f);
-	glm::vec4 monde = model * objet;
-	glm::vec4 vue = view * monde;
-	glm::vec4 clip = projection * vue;
-	glm::vec4 ndc = clip / clip.w;
-	glm::vec2 pixel;
-	bool visible = projeter(vue, projection, pixel);
+// ofApp.cpp, sous ECHELLE
+constexpr int SOMMET_SUIVI = 3;   // le sommet dont on affiche le trajet
+
+// ofApp.cpp, sous formater(float)
+static std::string formater(glm::vec4 v) {
+	return "(" + formater(v.x) + " " + formater(v.y) + " "
+		+ formater(v.z) + " " + formater(v.w) + ")";
+}
 ```
 
-<div class="mt-3 text-sm">
+<div class="mt-2 text-sm">
 
 <v-clicks>
 
-- Une variable par étape du trajet : on garde **chaque** résultat intermédiaire pour l'afficher
-- `projeter` refait le calcul jusqu'au pixel, et dit si le sommet est visible
+- `SOMMET_SUIVI` et la version `glm::vec4` de `formater` reviennent de 0B
+- `afficherTrajet` reçoit les trois matrices : elle refait le trajet pour un seul sommet
 
 </v-clicks>
 
 </div>
 
 <!--
-Faire lire la colonne de gauche : c'est la carte du trajet d'un sommet,
-dans l'ordre.
+Deux fonctions formater : même nom, paramètres différents. C++ choisit
+celle qui correspond au type passé (la surcharge, cours 06 quater).
 -->
 
 ---
 layout: default
-breadcrumb: 1 — Le pipeline à la main / Étape 0D
+breadcrumb: 1 — Le pipeline à la main / Étape 0E
 ---
 
-# `afficherTrajet` (2/2) — afficher le trajet
+# `afficherTrajet` (1/2) — calculer, entourer
+
+```cpp {1-11|13-19|all}
+void ofApp::afficherTrajet(glm::mat4 model, glm::mat4 view, glm::mat4 projection,
+	float x, float y) {
+
+	// Le calcul de dessinerCube, pour un seul sommet,
+	// en gardant le resultat de chaque etape
+	glm::vec4 objet(SOMMETS[SOMMET_SUIVI], 1.0f);
+	glm::vec4 monde = model * objet;
+	glm::vec4 vue = view * monde;
+	glm::vec4 clip = projection * vue;
+	glm::vec4 ndc = clip / clip.w;
+	PointEcran ecran = projeter(vue, projection);
+
+	// Un cercle jaune autour du sommet, a l'ecran
+	if (ecran.visible) {
+		ofSetColor(255, 200, 0);
+		ofNoFill();
+		ofDrawCircle(ecran.pixel.x, ecran.pixel.y, 8);
+		ofFill();
+	}
+```
+
+<div class="mt-2 text-sm">
+
+- Une variable **par repère** : on garde chaque résultat intermédiaire pour l'afficher
+- Le cercle jaune se place avec le `PointEcran` de `projeter`, comme les arêtes
+
+</div>
+
+<!--
+Faire lire les lignes 6 à 11 : c'est la carte du trajet d'un sommet, dans
+l'ordre. dessinerCube fait le même calcul pour les huit sommets, sans rien
+garder.
+-->
+
+---
+layout: default
+breadcrumb: 1 — Le pipeline à la main / Étape 0E
+---
+
+# `afficherTrajet` (2/2) — une ligne par repère
 
 ```cpp
+	// Ses coordonnees dans chaque repere
 	ofSetColor(255, 200, 0);
-	ofDrawBitmapString("Trajet du sommet " + ofToString(SOMMET_SUIVI) + " du cube A", x, y);
+	ofDrawBitmapString("Trajet du sommet " + ofToString(SOMMET_SUIVI) + " du cube A",
+		x, y);
 	ofSetColor(200);
 	ofDrawBitmapString("objet              " + formater(objet), x, y + 14);
 	ofDrawBitmapString("monde  = M * objet " + formater(monde), x, y + 28);
 	ofDrawBitmapString("vue    = V * monde " + formater(vue), x, y + 42);
 	ofDrawBitmapString("clip   = P * vue   " + formater(clip), x, y + 56);
 	ofDrawBitmapString("NDC    = clip / w  " + formater(ndc), x, y + 70);
-	ofDrawBitmapString(visible
-		? "pixel              (" + ofToString(pixel.x, 0) + ", " + ofToString(pixel.y, 0) + ")"
-		: "pixel              (derriere la camera)", x, y + 84);
+	if (ecran.visible) {
+		std::string pixel = "(" + ofToString(ecran.pixel.x, 0) + ", "
+			+ ofToString(ecran.pixel.y, 0) + ")";
+		ofDrawBitmapString("pixel              " + pixel, x, y + 84);
+	} else {
+		ofDrawBitmapString("pixel              (derriere la camera)", x, y + 84);
+	}
 }
 ```
 
@@ -1499,9 +1595,68 @@ breadcrumb: 1 — Le pipeline à la main / Étape 0D
 
 </div>
 
-<p class="ndp-credit">📄 <a href="/ressources/cube_0d_projection/ofApp.h" download>ofApp.h</a> · <a href="/ressources/cube_0d_projection/ofApp.cpp" download>ofApp.cpp</a></p>
+<!--
+ofToString(valeur, 0) : zéro chiffre après la virgule, un pixel est entier.
+Le texte du pixel est préparé dans une std::string, pour garder des lignes courtes.
+-->
+
+---
+layout: default
+breadcrumb: 1 — Le pipeline à la main / Étape 0E
+---
+
+# `draw()` — une ligne de plus
+
+```cpp {1-2|6|all}
+	ofDrawBitmapString(std::string("ETAPE 0E - Trajet d'un sommet : ")
+		+ (ortho ? "ORTHOGRAPHIQUE" : "PERSPECTIVE"), 20, 20);
+	afficherMatrice("MODEL (cube A)", modelA, 20, 44);
+	afficherMatrice("VIEW", view, 290, 44);
+	afficherMatrice("PROJECTION", projection, 560, 44);
+	afficherTrajet(modelA, view, projection, 20, hauteur - 112);
+```
+
+<div class="mt-3 text-sm">
+
+- Le titre change de nom d'étape
+- `afficherTrajet` après les cubes : le cercle jaune se dessine **par-dessus**
+- `hauteur - 112` : sept lignes de 14 pixels, au-dessus du rappel des touches
+
+</div>
+
+<!--
+Le reste de draw() est celui de 0D, sans aucun changement : MODEL, VIEW,
+PROJECTION, le dessin.
+-->
+
+---
+layout: default
+breadcrumb: 1 — Le pipeline à la main / Étape 0E
+---
+
+# Relire la carte
+
+<div class="mx-auto" style="max-width: 36rem">
+<SchemaPipeline />
+</div>
+
+<div class="mt-3 text-sm">
+
+<v-clicks>
+
+- `w` vaut 1 en objet, en monde et en vue
+- En clip, `w` vaut la distance devant la caméra (le `z` de la vue, sans le signe moins)
+- En NDC, `w` revient à 1, et `x`, `y` tombent entre −1 et 1 ; le pixel, c'est la position du cercle jaune
+
+</v-clicks>
+
+</div>
+
+<p class="ndp-credit">📄 <a href="/ressources/cube_0e_trajet/ofApp.h" download>ofApp.h</a> · <a href="/ressources/cube_0e_trajet/ofApp.cpp" download>ofApp.cpp</a></p>
 
 <!--
 Le programme affiche les trois matrices et le trajet complet du sommet 3 :
 c'est le moment de relire la carte du début, flèche par flèche, sur l'écran.
+Faire éloigner la caméra (S) : le w de clip grandit, les NDC rétrécissent
+vers 0, le cube rapetisse. C'est la division par w, en direct.
 -->

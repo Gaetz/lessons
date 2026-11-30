@@ -126,7 +126,7 @@ breadcrumb: 6 — La convolution / Cours 17
 
 # Étape 1 (1/2) — `appliquerNoyau()` : quatre boucles
 
-```cpp {1|2-4|5-12|14-16}
+```cpp {1|2-4|5-12|14-16|all}
 void ofApp::appliquerNoyau(std::vector<float> noyau, float biais) {
     for (int y = 0; y < h; y++) {                   // w, h : la taille de source
         for (int x = 0; x < w; x++) {               // tous les pixels (cours 11)

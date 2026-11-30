@@ -70,8 +70,9 @@ AVANT la fonction filtre, « la machine d'abord, la recette après ») :
 3. **une diapo par étape substantielle** (`update()`, `draw()`, fonctions) :
    le code de l'étape épuré (les commentaires dont le contenu passe en puces
    sont retirés), les explications en puces à côté ou dessous ; les blocs
-   > ~10 lignes utilisent le line-highlight Slidev (```cpp {1-4|6-9}```) —
-   dans ce cas les puces sont statiques (pas de v-clicks concurrents) ;
+   > ~10 lignes utilisent le line-highlight Slidev (```cpp {1-4|6-9|all}```) —
+   toujours terminé par `|all` : une dernière étape montre tout le code
+   sans grisé ; dans ce cas les puces sont statiques (pas de v-clicks concurrents) ;
    les étapes longues sont scindées (1/2, 2/2), jamais plus de ~16 lignes ;
 4. les `keyPressed()` triviaux sont des encarts ; `versLineaire`/`versSRGB`
    sont montrées en 11a et seulement rappelées en 11b/11e/11f ;

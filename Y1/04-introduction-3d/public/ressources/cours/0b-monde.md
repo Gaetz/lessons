@@ -25,8 +25,8 @@ public:
 	void draw() override;
 
 private:
-	void dessinerCube(const glm::mat4& model, const ofColor& couleur);
-	void afficherMatrice(const std::string& nom, const glm::mat4& m, float x, float y);
+	void dessinerCube(glm::mat4 model, ofColor couleur);
+	void afficherMatrice(std::string nom, glm::mat4 m, float x, float y);
 };
 ```
 
@@ -40,7 +40,7 @@ Dans `ofApp.cpp`, une ligne de plus sous le premier `#include` :
 Et **tout en bas** du fichier, sous `draw()`, la première des deux fonctions :
 
 ```cpp
-void ofApp::dessinerCube(const glm::mat4& model, const ofColor& couleur) {
+void ofApp::dessinerCube(glm::mat4 model, ofColor couleur) {
 	glm::vec2 ecran[8];
 	for (int i = 0; i < 8; i++) {
 		// Objet -> Monde
@@ -154,7 +154,7 @@ static std::string formater(float v) {
 	return s;
 }
 
-static std::string formater(const glm::vec4& v) {
+static std::string formater(glm::vec4 v) {
 	return "(" + formater(v.x) + " " + formater(v.y) + " "
 		+ formater(v.z) + " " + formater(v.w) + ")";
 }
@@ -163,7 +163,7 @@ static std::string formater(const glm::vec4& v) {
 Tout en bas du fichier, sous `dessinerCube`, la fonction annoncée à l'étape 1 :
 
 ```cpp
-void ofApp::afficherMatrice(const std::string& nom, const glm::mat4& m, float x, float y) {
+void ofApp::afficherMatrice(std::string nom, glm::mat4 m, float x, float y) {
 	ofSetColor(200);
 	ofDrawBitmapString(nom, x, y);
 	// glm range ses matrices par COLONNE : m[colonne][ligne]
