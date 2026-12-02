@@ -22,6 +22,8 @@ Chaque leçon référence le thème en chemin relatif : `theme: ../../theme-ndp`
     pnpm lesson build  Y1/00-rentree
     pnpm lesson export Y1/00-rentree      # PDF
     pnpm new Y2 01-moteurs "Titre"
+    node scripts/docs-pdf.mjs Y1/04-introduction-3d   # PDF des documents de cours
+    node scripts/tp-cyber-pdf.mjs                     # PDF du TP et des 3 fiches (Y1/02)
 
 ## Thème
 
