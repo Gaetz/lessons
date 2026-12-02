@@ -3,6 +3,15 @@
 > **Avant** : *Code et pixels*, cours 00 (le repère de l'écran, `y` vers le bas), 02 (la boucle `for`), 06 ter (les tableaux à la C), 06 quater (fonctions, constantes globales), 07 (`glm::vec2`), 08 (`struct`), 16 (l'opérateur `? :`).
 > **Comment travailler** : un projet neuf, créé avec le Project Generator ; on écrit dans `main.cpp`, `ofApp.h` et `ofApp.cpp`, par versions successives. `cube_0a_objet/ofApp.h` / `cube_0a_objet/ofApp.cpp`, et le `main.cpp` commun : la référence téléchargeable de l'état final.
 
+Ce document ouvre le module **Introduction à la 3D**. Son idée : une image 3D n'est qu'une suite de calculs, des données jusqu'aux pixels. Son fil rouge : **rien n'est magique**. Avant d'utiliser la caméra d'openFrameworks ou la carte graphique, on calcule nous-mêmes ce qu'elles font ; quand elles prennent le relais, on sait exactement ce qu'on leur confie. Le module compte quatre blocs :
+
+1. **Le pipeline à la main** (0A à 0E) : objet, monde, vue, projection, un sommet suivi jusqu'au pixel ;
+2. **Le cube avec le GPU** (1A à 1F) : caméra, arêtes, faces, lumière, shader ;
+3. **Le vaisseau** (V1 à V6) : un petit jeu 3D, de l'espace vide aux particules ;
+4. **Introduction à Unity** : coder une horloge 3D, avec des objets, des composants, une hiérarchie et un script C#.
+
+Chaque étape est un programme complet qui tourne, et chacune a son document. Celui-ci est le premier.
+
 Dans *Code et pixels*, une image était un tableau de pixels. En 3D, un objet est d'abord une **liste de sommets**. Pendant cinq étapes (0A à 0E), on va suivre nous-mêmes le trajet d'un sommet jusqu'à l'écran, sans caméra et sans carte graphique : tous les calculs sont faits à la main avec glm, et le dessin reste en 2D, avec `ofDrawLine`. Première étape : le cube tel qu'il est défini, autour de **son propre centre**, et une première façon, naïve, de l'afficher. On attend un cube… on obtient un carré.
 
 ![Un carré blanc, huit sommets jaunes numérotés deux par deux au même endroit, axes rouge et vert](../img/0a-objet.png)
