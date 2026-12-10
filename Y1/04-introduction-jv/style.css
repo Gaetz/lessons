@@ -77,6 +77,12 @@
   bottom: 0.9rem;
 }
 
+/* code dans un titre sur fond noir : sinon crème sur gris clair, illisible */
+.ndp-dark :not(pre) > code { background: none; color: inherit; padding: 0; }
+
+/* deux paragraphes qui se suivent (énoncés d'exercices) */
+.slidev-layout p + p { margin-top: 0.8em; }
+
 /* « Essaie » : la pratique en bleu NDP, comme dans les documents */
 .essai {
   margin-top: 1rem;

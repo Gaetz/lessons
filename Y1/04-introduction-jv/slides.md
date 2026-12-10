@@ -27,3 +27,7 @@ src: ./pages/00-module.md
 ---
 src: ./pages/01-pong.md
 ---
+
+---
+src: ./pages/02-pokemon.md
+---

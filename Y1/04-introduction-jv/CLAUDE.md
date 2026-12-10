@@ -2,8 +2,8 @@
 
 État : **documents et code des trois blocs écrits** (`pong.md`,
 `pokemon-struct.md`, `pokemon-classes.md`, `lunar-lander.md`, un dossier par
-étape). **Diapos : ouverture du module et bloc 1 (Pong) écrites ; blocs 2 et 3
-à faire.**
+étape). **Diapos : ouverture du module, blocs 1 (Pong) et 2 (Pokémon) écrits ;
+bloc 3 à faire.**
 
 ## Cadre
 
@@ -169,7 +169,7 @@ Exercices : voir le document.
     slides.md                      couverture + src des pages
     pages/00-module.md             ouverture, carte du module
     pages/01-pong.md               bloc 1
-    pages/02-pokemon.md            bloc 2 (à écrire)
+    pages/02-pokemon.md            bloc 2
     pages/03-lunar-lander.md       bloc 3 + clôture (à écrire)
     public/ressources/             un dossier complet par étape (pong_1_fenetre, …)
     public/ressources/cours/       les documents + README.md, img/, pdf/
@@ -198,6 +198,8 @@ Gabarit de Y1/01 et Y1/05 (voir leurs CLAUDE.md), avec ces choix :
 | `SchemaPileTas` | Pong 1, la pile se vide seule, le tas non | 3 (+ 1 pour la phrase) |
 | `SchemaPasTouche` | Pong 5, les quatre cas sans contact | 5 |
 | `SchemaBoucle` | Pong 7, la boucle de jeu (`fonctions` affiche les noms) | 6 |
+| `SchemaPhotocopie` | Pokémon 3 (`mode="copie"`) et 6 (`mode="carte"`) | 3 |
+| `SchemaHeritage` | Pokémon 11, la mère et ses deux filles | 3 |
 
 Diapos, document et PDF avancent ensemble : toute modification de l'un se
 reporte dans les autres.

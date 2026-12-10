@@ -403,6 +403,8 @@ Tu en as déjà croisé dans *Pong*, avec `SDL_Window*` et `&event`. Un **pointe
 
 L'étoile a deux rôles : après un **type**, elle annonce une carte de visite ; devant une **variable**, elle demande d'aller à l'adresse.
 
+Dans *Pong*, la carte `window` menait à une fenêtre rangée dans le tas. Ici, `dracaufeu` et `pikachu` sont des variables ordinaires, rangées dans la **pile** de `main()`. Une carte peut mener à l'une ou à l'autre mémoire. Et comme la pile se libère toute seule, il n'y a rien à détruire.
+
 ### Dans le combat
 
 `premierAttaquant` et `deuxiemeAttaquant` deviennent des cartes de visite :
