@@ -1,6 +1,6 @@
-# Pokémon, deuxième partie — De la `struct` à la classe
+# Cours 03 — Pokémon, deuxième partie : de la `struct` à la classe
 
-> **Avant** : la première partie, [Un combat avec des `struct`](pokemon-struct.md).
+> **Avant** : la première partie, [Un combat avec des `struct`](02-pokemon-struct.md).
 >
 > **Comment travailler** : repars du programme de l'**étape 5**, celui qui combat avec des copies (dossier `pokemon_5_fonctions`), et retire l'affichage « Les originaux ». Les dossiers `pokemon_7_classe` à `pokemon_11_heritage` contiennent le `main.cpp` complet de chaque étape, pour comparer.
 

@@ -763,7 +763,7 @@ breadcrumb: 2 — Pokémon / Étape 6
 |---|---|
 | `Pokemon* carte` | `carte` est une carte de visite qui mène à un `Pokemon` |
 | `nullptr` | une carte vierge, sans adresse |
-| `&pikachu` | la carte de visite de `pikachu` |
+| `&pikachu` | l'adresse mémoire de `pikachu`, à écrire sur une carte |
 | `carte->hp` | va à l'adresse de la carte, et ouvre la case `hp` |
 | `*carte` | va à l'adresse de la carte : la fiche entière |
 
@@ -1000,7 +1000,7 @@ breadcrumb: 2 — Pokémon / À vous
 <b>🔥</b> = exercice avancé
 </div>
 
-<p class="ndp-credit">📄 <a href="/ressources/cours/pdf/pokemon-struct.pdf" download>cours complet (PDF)</a> · <a href="/ressources/cours/pokemon-struct.md" download>md</a></p>
+<p class="ndp-credit">📄 <a href="/ressources/cours/pdf/02-pokemon-struct.pdf" download>cours complet (PDF)</a> · <a href="/ressources/cours/02-pokemon-struct.md" download>md</a></p>
 
 <!--
 5. Dans attack, après chooseMove : if (rand() % 100 >= attaque.accuracy), on
@@ -1742,7 +1742,7 @@ breadcrumb: 2 — Pokémon / À vous
 <b>🔥</b> = exercice avancé
 </div>
 
-<p class="ndp-credit">📄 <a href="/ressources/cours/pdf/pokemon-classes.pdf" download>cours complet (PDF)</a> · <a href="/ressources/cours/pokemon-classes.md" download>md</a></p>
+<p class="ndp-credit">📄 <a href="/ressources/cours/pdf/03-pokemon-classes.pdf" download>cours complet (PDF)</a> · <a href="/ressources/cours/03-pokemon-classes.md" download>md</a></p>
 
 <!--
 5. Les accolades rempliraient des cases privées depuis l'extérieur.

@@ -12,7 +12,7 @@ const temps = [
   { x: 180, l: 'Lire',           s: 'les actions du joueur', f: 'handleInputs()' },
   { x: 320, l: 'Mettre à jour',  s: 'les nombres',         f: 'update()' },
   { x: 460, l: 'Dessiner',       s: 'une image',           f: 'draw()' },
-  { x: 630, l: 'Nettoyer',       s: 'tout rendre à SDL',   f: 'cleanup()' },
+  { x: 630, l: 'Nettoyer',       s: 'tout rendre à SDL',   f: 'clean()' },
 ]
 const boucle = (i: number) => i >= 1 && i <= 3
 </script>

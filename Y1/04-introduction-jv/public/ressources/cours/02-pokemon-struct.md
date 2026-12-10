@@ -1,4 +1,4 @@
-# Pokémon, première partie — Un combat avec des `struct`
+# Cours 02 — Pokémon, première partie : un combat avec des `struct`
 
 > **Avant** : les variables, `if`, `while`, `for`, `rand()`, les `string`, les `vector` et les fonctions.
 >
@@ -391,13 +391,13 @@ Une photocopie ne suffit plus. Au lieu de donner une copie de Pikachu, on va don
 
 ### Le pointeur
 
-Tu en as déjà croisé dans *Pong*, avec `SDL_Window*` et `&event`. Un **pointeur** est une **carte de visite**. Elle n'est pas la personne : elle indique où la trouver. De même, un pointeur ne contient pas le Pokémon : il indique l'endroit de la mémoire où sa fiche est vraiment rangée.
+Tu en as déjà croisé dans *Pong*, avec `SDL_Window*` et `&event`. Un **pointeur** contient une **adresse mémoire** : c'est une **carte de visite**. Elle n'est pas la personne : elle indique où la trouver. De même, un pointeur ne contient pas le Pokémon : il indique l'endroit de la mémoire où sa fiche est vraiment rangée.
 
 | On écrit | Cela veut dire |
 |---|---|
 | `Pokemon* carte` | `carte` est une carte de visite qui mène à un `Pokemon` |
 | `nullptr` | une carte vierge, sans adresse |
-| `&pikachu` | la carte de visite de `pikachu` |
+| `&pikachu` | l'adresse mémoire de `pikachu`, à écrire sur une carte |
 | `carte->hp` | va à l'adresse de la carte, et ouvre la case `hp` |
 | `*carte` | va à l'adresse de la carte : la fiche entière |
 
@@ -515,7 +515,7 @@ Dans la suite du cours, on revient aux copies.
 - Une `struct` est un type comme un autre : on peut la mettre dans un `vector`, dans une autre `struct`, la donner à une fonction et la renvoyer.
 - `=` et le passage à une fonction font une **photocopie** : modifier la copie ne change pas l'original.
 - **La fonction renvoie, celui qui l'appelle range le résultat** : `cible = attack(attaquant, cible);`
-- Un **pointeur** est une **carte de visite** : il mène à l'endroit où l'objet est vraiment rangé. `&` donne la carte, `->` et `*` la suivent.
+- Un **pointeur** contient l'**adresse mémoire** d'un objet : c'est une carte de visite, pas l'objet entier. `&` donne l'adresse, `->` et `*` y vont.
 - Copie d'abord. La carte de visite, seulement quand il faut toucher l'original.
 
 Il reste un défaut : Dracaufeu peut finir à **-4 PV**, et rien n'empêche d'écrire `pikachu.hp = -5000;`. La fiche accepte n'importe quoi. La deuxième partie y répond avec les **classes**.

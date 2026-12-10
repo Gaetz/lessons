@@ -1,9 +1,8 @@
 # Y1/04-introduction-jv — introduction au jeu vidéo
 
-État : **documents et code des trois blocs écrits** (`pong.md`,
-`pokemon-struct.md`, `pokemon-classes.md`, `lunar-lander.md`, un dossier par
-étape). **Diapos : ouverture du module, blocs 1 (Pong) et 2 (Pokémon) écrits ;
-bloc 3 à faire.**
+État : **documents et code des trois blocs écrits** (`01-pong.md`,
+`02-pokemon-struct.md`, `03-pokemon-classes.md`, `04-lunar-lander.md`, un dossier par
+étape). **Diapos des trois blocs écrites.**
 
 ## Cadre
 
@@ -33,15 +32,18 @@ Code de référence : dépôt `CoursBTS`, dossiers `00_IntroSDL`, `01_Pokemon`,
 - **Pas de références (`&` dans un type).** Elles n'ont pas été introduites.
 - **Le moins de pointeurs possible** : ceux que SDL impose, et une seule
   étape dédiée (P6).
-- **Une seule image pour le pointeur : la carte de visite.** Un pointeur est
-  une carte de visite vers l'endroit où la mémoire de l'objet est vraiment
-  allouée. La carte n'est pas l'objet ; copier la carte ne copie pas l'objet.
+- **Le terme exact est « adresse mémoire », l'image est la carte de visite.**
+  Un pointeur contient l'adresse mémoire d'un objet. La carte de visite sert à
+  distinguer l'adresse de l'objet entier ; copier la carte ne copie pas
+  l'objet. Pas d'autre image.
+- **Le `&`** se lit « l'adresse de ». Si une fonction demande une étoile et
+  qu'on a une variable ordinaire, on met un `&` (Pong, étape 2).
 
 | Écriture | Avec la carte de visite |
 |---|---|
 | `SDL_Window* window` | une carte qui mène à la fenêtre, rangée chez SDL |
 | `nullptr` | une carte vierge |
-| `&event`, `&ball` | écrire la carte de `event`, de `ball` |
+| `&event`, `&ball` | l'adresse mémoire de `event`, de `ball` |
 | `carte->hp` | aller à l'adresse de la carte, ouvrir `hp` |
 | une variable de la **pile** | libérée toute seule à l'accolade fermante ; la carte elle-même y est rangée |
 | un objet du **tas** | reste jusqu'à ce qu'on le libère ; on ne le retrouve que par sa carte |
@@ -57,11 +59,15 @@ Code de référence : dépôt `CoursBTS`, dossiers `00_IntroSDL`, `01_Pokemon`,
 | S4 | Lancer la balle | vitesse, rebond en haut et en bas, synchronisation verticale |
 | S5 | La collision | `nonColliding` puis `colliding` : lister les cas où ça ne touche pas, et inverser |
 | S6 | L'adversaire | la raquette droite suit la balle : deux `if` suffisent pour une IA |
-| S7 | Ranger | `setup`, `handleInputs`, `update`, `draw`, `cleanup` : on retrouve `ofApp` |
+| S7 | Ranger | `setup`, `handleInputs`, `update`, `draw`, `clean` : on retrouve `ofApp` |
+
+Ordre de S1 : d'abord la mémoire (pile, tas, adresse, oubli), puis le code lu
+d'une traite (préparer, boucler, nettoyer).
 
 Écarts avec `00_IntroSDL` : synchronisation verticale ajoutée en S4, après
 avoir montré le problème ; vitesses recalées pour 60 images par seconde (balle
--4 et 2, adversaire 1.5) ; `nullptr` au lieu de `""` pour le renderer. La balle
+-4 et 2, adversaire 1.5) ; `nullptr` au lieu de `""` pour le renderer. La fonction
+de nettoyage s'appelle `clean` et non `cleanup`, comme `Sprite::clean`. La balle
 part vers le joueur : vers la droite, l'adversaire ratait toujours le premier
 échange. Un joueur parfait le bat après 7 renvois, en 16 s (simulé).
 
@@ -170,7 +176,7 @@ Exercices : voir le document.
     pages/00-module.md             ouverture, carte du module
     pages/01-pong.md               bloc 1
     pages/02-pokemon.md            bloc 2
-    pages/03-lunar-lander.md       bloc 3 + clôture (à écrire)
+    pages/03-lunar-lander.md       bloc 3 + clôture
     public/ressources/             un dossier complet par étape (pong_1_fenetre, …)
     public/ressources/cours/       les documents + README.md, img/, pdf/
     components/                    les schémas (Schema*.vue)
@@ -194,12 +200,16 @@ Gabarit de Y1/01 et Y1/05 (voir leurs CLAUDE.md), avec ces choix :
 
 | Composant | Diapo | Clics |
 |---|---|---|
-| `SchemaCarteVisite` | Pong 1, `window` et `&event` | 3 (+ 1 pour la phrase) |
+| `SchemaCarteVisite` | Pong 1, la fenêtre et sa carte `window` | 2 (+ 1 pour la phrase) |
+| `SchemaCarteVisite event` | Pong 1, après la boucle : `&event` | 1 (+ 1 pour la phrase) |
 | `SchemaPileTas` | Pong 1, la pile se vide seule, le tas non | 3 (+ 1 pour la phrase) |
 | `SchemaPasTouche` | Pong 5, les quatre cas sans contact | 5 |
 | `SchemaBoucle` | Pong 7, la boucle de jeu (`fonctions` affiche les noms) | 6 |
 | `SchemaPhotocopie` | Pokémon 3 (`mode="copie"`) et 6 (`mode="carte"`) | 3 |
 | `SchemaHeritage` | Pokémon 11, la mère et ses deux filles | 3 |
+| `SchemaCopieSprite` | Lunar 7, deux cartes, une seule image | 3 |
+| `SchemaPoussee` | Lunar 9, cosinus et sinus calculés : 0°, 90°, 30°, 60° | 4 |
+| `SchemaAlunissage` | Lunar 11, trois façons de rater, une de réussir | 4 |
 
 Diapos, document et PDF avancent ensemble : toute modification de l'un se
 reporte dans les autres.

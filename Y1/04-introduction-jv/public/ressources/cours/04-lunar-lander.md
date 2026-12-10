@@ -1,6 +1,6 @@
-# Lunar Lander — Des objets à l'écran
+# Cours 04 — Lunar Lander : des objets à l'écran
 
-> **Avant** : [Pong](pong.md) pour SDL3 et la boucle de jeu ; [De la `struct` à la classe](pokemon-classes.md) pour les classes et l'héritage.
+> **Avant** : [Pong](01-pong.md) pour SDL3 et la boucle de jeu ; [De la `struct` à la classe](03-pokemon-classes.md) pour les classes et l'héritage.
 >
 > **Comment travailler** : un nouveau projet *Application console*, avec SDL3 installé comme pour Pong (section 1 du cours). Copie les images du dossier `lunar_images` **à côté de ton `main.cpp`**. Les dossiers `lunar_1_sonde` à `lunar_12_tableau_de_bord` contiennent le code complet de chaque étape, pour comparer.
 
@@ -91,7 +91,7 @@ Charger une image se fait en trois lignes :
 2. `SDL_CreateTextureFromSurface` en fait une **texture** : la même image, prête à être dessinée très vite, en général par la carte graphique.
 3. `SDL_DestroySurface` rend la surface, qui ne sert plus.
 
-`surface` et `landerTexture` ont une étoile : ce sont des **cartes de visite**. Les images sont rangées chez SDL, et nous savons où les trouver. La flèche suit la carte : `landerTexture->w` se lit « va à l'adresse de la carte, et lis la largeur ».
+`surface` et `landerTexture` ont une étoile : ce sont des **cartes de visite**. Les images sont rangées chez SDL, et nous n'avons que leur adresse mémoire. La flèche suit la carte : `landerTexture->w` se lit « va à l'adresse de la carte, et lis la largeur ».
 
 Pour dessiner, SDL demande deux rectangles : `src`, la partie de l'image à prendre (ici, toute l'image), et `dst`, l'endroit de la fenêtre où la poser.
 
@@ -468,7 +468,7 @@ Et à la fin de `main()`, avant `SDL_DestroyRenderer` :
 
 Quelque chose devrait te surprendre. `star` est une **photocopie** de l'étoile. Comment nettoyer une copie peut-il rendre la vraie image ?
 
-Regarde ce que contient un `Sprite` : `x`, `y`, `w`, `h`, et `texture`, qui n'est pas une image, mais une **carte de visite** vers une image. Photocopier le sprite, c'est donc photocopier la carte. On a alors deux cartes, mais **toujours une seule image**.
+Regarde ce que contient un `Sprite` : `x`, `y`, `w`, `h`, et `texture`, qui n'est pas une image, mais une **carte de visite** vers une image, créée par SDL et gardée chez elle jusqu'à ce qu'on la rende, comme la fenêtre de *Pong*. Photocopier le sprite, c'est donc photocopier la carte. On a alors deux cartes, mais **toujours une seule image**.
 
 | Sur la copie, on… | Effet |
 |---|---|

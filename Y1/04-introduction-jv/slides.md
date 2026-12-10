@@ -31,3 +31,7 @@ src: ./pages/01-pong.md
 ---
 src: ./pages/02-pokemon.md
 ---
+
+---
+src: ./pages/03-lunar-lander.md
+---

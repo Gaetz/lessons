@@ -108,116 +108,9 @@ layout: split
 breadcrumb: 1 — Pong / Étape 1
 ---
 
-# Étape 1 — Préparer
+# Étape 1 — La pile, automatique
 
-<div class="mt-4 text-base">
-
-- `SDL_Init` réveille SDL, ici sa partie vidéo
-- `SDL_CreateWindow` : le titre, la largeur, la hauteur, et 0 pour « aucune option »
-- `SDL_CreateRenderer` crée le **renderer**, l'outil qui dessine dans la fenêtre
-- `gameover` : la partie est-elle finie ?
-
-</div>
-
-<div class="mt-6 text-base">
-
-Pourquoi une **étoile** après `SDL_Window` ?
-
-</div>
-
-::right::
-
-```cpp {4-5|6|7|9|all}
-#include <SDL3/SDL.h>
-
-int main() {
-    // Préparer
-    SDL_Init(SDL_INIT_VIDEO);
-    SDL_Window* window = SDL_CreateWindow("Pong", 800, 600, 0);
-    SDL_Renderer* renderer = SDL_CreateRenderer(window, nullptr);
-
-    bool gameover{ false };
-```
-
-<!--
-Ne pas lancer tout de suite : le programme n'est pas complet.
-nullptr dans SDL_CreateRenderer : « choisis toi-même la meilleure façon de
-dessiner ». La question de l'étoile ouvre la diapo suivante.
--->
-
----
-layout: default
-breadcrumb: 1 — Pong / Étape 1
-clicks: 4
----
-
-# L'étoile : une carte de visite
-
-<div class="mt-1 mx-auto" style="max-width: 44rem">
-<SchemaCarteVisite :steps="$clicks" />
-</div>
-
-<div v-click="4" class="mt-3 text-base">
-
-Une carte de visite n'est pas l'objet : elle dit **où le trouver**. En C++, on l'appelle un **pointeur**.
-
-</div>
-
-<!--
-1. La fenêtre est un gros objet, que SDL fabrique et garde chez elle.
-2. Elle nous en donne la carte de visite. Quand on écrit
-   SDL_DestroyWindow(window), on tend la carte : « la fenêtre qui est à cette
-   adresse, détruis-la ».
-3. L'inverse existe : SDL doit remplir NOTRE boîte event, pas une copie. On
-   lui donne donc la carte de la boîte, avec &.
-L'image resservira dans Pokémon et Lunar Lander : toujours la même.
--->
-
----
-layout: split
-breadcrumb: 1 — Pong / Étape 1
----
-
-# Boucler, et écouter le joueur
-
-<div class="mt-4 text-base">
-
-- `while (!gameover)` : **tant que** la partie n'est pas finie
-- Chaque action du joueur est un **événement**, rangé dans une file d'attente
-- `SDL_PollEvent(&event)` range l'événement suivant dans notre boîte, et répond `true` s'il y en avait un
-- `SDL_EVENT_QUIT` : on a cliqué sur la croix
-
-</div>
-
-::right::
-
-```cpp {2,10|4|5,9|6-8|all}
-// La boucle de jeu
-while (!gameover) {
-    // Les événements
-    SDL_Event event{};
-    while (SDL_PollEvent(&event)) {
-        if (event.type == SDL_EVENT_QUIT) {
-            gameover = true;
-        }
-    }
-}
-```
-
-<!--
-Deux while imbriqués : celui du jeu tourne pendant toute la partie ; celui
-des événements vide la file, à chaque tour. Sans la boucle de jeu, la fenêtre
-se fermerait aussitôt ouverte.
--->
-
----
-layout: split
-breadcrumb: 1 — Pong / Étape 1
----
-
-# La pile : la mémoire automatique
-
-On n'a jamais détruit un `int`. Pourquoi détruire une fenêtre ?
+Avant d'ouvrir une fenêtre : **où un programme range-t-il ses données ?**
 
 <div class="mt-4 text-base">
 
@@ -247,8 +140,7 @@ int main() {
 Faire prévoir l'erreur avant de la montrer : à quelle ligne bonus
 n'existe-t-elle plus ? C'est la portée, vue avec les fonctions ; on y ajoute
 la raison : la mémoire est libérée.
-Dans Pong : event est créée dans la boucle, donc elle disparaît à la fin de
-chaque tour, et une nouvelle est créée au tour suivant.
+Conclure : c'est pour cela qu'on n'a jamais détruit un int.
 -->
 
 ---
@@ -256,9 +148,71 @@ layout: default
 breadcrumb: 1 — Pong / Étape 1
 ---
 
-# Le tas : la mémoire manuelle
+# Le tas, manuel
 
 Ce qu'on range dans **le tas** (*heap*) y reste **jusqu'à ce qu'on le libère soi-même**.
+
+<div class="mt-6 text-base">
+
+<v-clicks>
+
+- C'est là que SDL range la fenêtre
+- `SDL_CreateWindow` lui **réserve** une place, `SDL_DestroyWindow` la **libère**
+- Mais un objet du tas n'a **pas de nom de variable**
+
+</v-clicks>
+
+</div>
+
+<div v-click class="mt-8 text-xl">
+
+Alors, comment le retrouver ?
+
+</div>
+
+<!--
+C'est SDL qui réserve dans le tas pour nous. En C++, on peut le faire soi-même
+avec new et delete : seulement si on pose la question, le module n'en a pas
+besoin.
+Laisser répondre : il faut savoir où il est rangé. C'est la diapo suivante.
+-->
+
+---
+layout: default
+breadcrumb: 1 — Pong / Étape 1
+clicks: 3
+---
+
+# L'étoile : une adresse mémoire
+
+```cpp
+SDL_Window* window = SDL_CreateWindow("Pong", 800, 600, 0);
+```
+
+<div class="mt-4 mx-auto" style="max-width: 44rem">
+<SchemaCarteVisite :steps="$clicks" />
+</div>
+
+<div v-click="3" class="mt-3 text-base">
+
+Une **carte de visite** n'est pas l'objet entier : elle porte son **adresse mémoire**. Une variable qui contient une adresse s'appelle un **pointeur** : l'étoile l'annonce.
+
+</div>
+
+<!--
+1. La fenêtre est un gros objet, que SDL fabrique et garde dans le tas.
+2. Elle nous en donne l'adresse mémoire, pas la fenêtre entière. La carte de
+   visite est une image, pour ne pas confondre les deux.
+Le point délicat : la variable window est dans la pile, la fenêtre dans le tas.
+L'image resservira dans Pokémon et Lunar Lander : toujours la même.
+-->
+
+---
+layout: default
+breadcrumb: 1 — Pong / Étape 1
+---
+
+# Pile et tas, côte à côte
 
 <div class="mt-4 text-base">
 
@@ -267,22 +221,18 @@ Ce qu'on range dans **le tas** (*heap*) y reste **jusqu'à ce qu'on le libère s
 | Réservée | à la création de la variable | sur demande : `SDL_CreateWindow` |
 | Libérée | toute seule, à l'accolade | par toi : `SDL_DestroyWindow` |
 | On y accède | par le nom de la variable | par un **pointeur** |
-| Exemples | `gameover`, `event`, la carte `window` | la fenêtre, le renderer |
+| Exemples | `score`, et la carte `window` | la fenêtre |
 
 </div>
 
 <div v-click class="mt-6 text-base">
 
-Un objet du tas n'a pas de nom : il faut son adresse. **Voilà pourquoi le tas a besoin des cartes de visite.**
+**Le tas a besoin des pointeurs** : sans l'adresse, l'objet est introuvable.
 
 </div>
 
 <!--
-Le point délicat : window est dans la pile, mais la fenêtre est dans le tas.
-La variable n'est que la carte.
-C'est SDL qui réserve dans le tas pour nous. En C++, on peut le faire
-soi-même avec new et delete : seulement si on pose la question, le module n'en
-a pas besoin.
+Cacher la colonne de droite et la faire remplir par la classe.
 -->
 
 ---
@@ -311,6 +261,114 @@ La fenêtre est toujours là, mais plus personne n'a sa carte : c'est une **fuit
 Honnêteté : à la fin du programme, le système récupère tout, donc ici l'oubli
 ne se verrait pas. Le problème, c'est un jeu qui tourne des heures et oublie
 un peu de mémoire à chaque niveau.
+-->
+
+---
+layout: split
+breadcrumb: 1 — Pong / Étape 1
+---
+
+# Préparer
+
+<div class="mt-4 text-base">
+
+- `SDL_Init` réveille SDL, ici sa partie vidéo
+- `SDL_CreateWindow` : le titre, la largeur, la hauteur, et 0 pour « aucune option »
+- `SDL_CreateRenderer` crée le **renderer**, l'outil qui dessine dans la fenêtre
+- `gameover` : la partie est-elle finie ?
+
+</div>
+
+<div class="mt-6 text-base">
+
+`window` et `renderer` : **deux adresses**, deux objets dans le tas.
+
+</div>
+
+::right::
+
+```cpp {4-5|6|7|9|all}
+#include <SDL3/SDL.h>
+
+int main() {
+    // Préparer
+    SDL_Init(SDL_INIT_VIDEO);
+    SDL_Window* window = SDL_CreateWindow("Pong", 800, 600, 0);
+    SDL_Renderer* renderer = SDL_CreateRenderer(window, nullptr);
+
+    bool gameover{ false };
+```
+
+<!--
+Ne pas lancer tout de suite : le programme n'est pas complet.
+nullptr dans SDL_CreateRenderer : « choisis toi-même la meilleure façon de
+dessiner ».
+Les trois temps de tous les jeux : préparer, boucler, nettoyer.
+-->
+
+---
+layout: split
+breadcrumb: 1 — Pong / Étape 1
+---
+
+# Boucler, et écouter le joueur
+
+<div class="mt-4 text-base">
+
+- `while (!gameover)` : **tant que** la partie n'est pas finie
+- Chaque action du joueur est un **événement**, rangé dans une file d'attente
+- `SDL_PollEvent` range l'événement suivant dans notre boîte, et répond `true` s'il y en avait un
+- `SDL_EVENT_QUIT` : on a cliqué sur la croix
+
+</div>
+
+::right::
+
+```cpp {2,10|4|5,9|6-8|all}
+// La boucle de jeu
+while (!gameover) {
+    // Les événements
+    SDL_Event event{};
+    while (SDL_PollEvent(&event)) {
+        if (event.type == SDL_EVENT_QUIT) {
+            gameover = true;
+        }
+    }
+}
+```
+
+<!--
+Deux while imbriqués : celui du jeu tourne pendant toute la partie ; celui
+des événements vide la file, à chaque tour. Sans la boucle de jeu, la fenêtre
+se fermerait aussitôt ouverte.
+event est dans la pile : elle disparaît à la fin de chaque tour, et une
+nouvelle est créée au tour suivant.
+Le & est expliqué sur la diapo suivante.
+-->
+
+---
+layout: default
+breadcrumb: 1 — Pong / Étape 1
+clicks: 2
+---
+
+# `&event` : l'adresse de notre boîte
+
+<div class="mt-1 mx-auto" style="max-width: 42rem">
+<SchemaCarteVisite :steps="$clicks" event />
+</div>
+
+<div v-click="2" class="mt-3 text-base">
+
+`&` se lit « **l'adresse de** ». SDL doit écrire dans **notre** boîte, pas dans une copie : on lui dit où elle est.
+
+</div>
+
+<!--
+Avant le clic : pour la fenêtre, SDL nous a donné une adresse.
+1. Cette fois, c'est nous qui en donnons une.
+& marche devant n'importe quelle variable. On le retrouve à l'étape 2, avec
+les rectangles.
 -->
 
 ---
@@ -403,7 +461,7 @@ breadcrumb: 1 — Pong / Étape 2
 <div class="mt-4 text-base">
 
 1. **Effacer** : remplir toute la fenêtre avec une couleur
-2. **Dessiner** : choisir une couleur, remplir un rectangle. SDL veut sa carte de visite, d'où le `&`
+2. **Dessiner** : choisir une couleur, remplir un rectangle. SDL demande son adresse, d'où le `&`
 3. **Présenter** : montrer le résultat. Avant, SDL dessine sur une feuille cachée
 
 </div>
@@ -431,13 +489,55 @@ SDL_RenderFillRect(renderer, &ball);
 SDL_RenderPresent(renderer);
 ```
 
-<p class="ndp-credit">📄 <a href="/ressources/pong_2_terrain/main.cpp" download>main.cpp de l'étape 2</a></p>
-
 <!--
 Ce bloc va dans la boucle de jeu, après le while des événements.
 Quatre nombres par couleur : rouge, vert, bleu, opacité, de 0 à 255.
 Essaie : tout l'écran devient rouge. On efface avec la dernière couleur
 choisie, celle de la balle, et on recouvre tout ce qu'on venait de dessiner.
+-->
+
+---
+layout: default
+breadcrumb: 1 — Pong / Étape 2
+---
+
+# Quand faut-il un `&` ?
+
+C'est la fonction qui décide de ce qu'elle reçoit. Son prototype le dit :
+
+```cpp
+bool SDL_RenderFillRect(SDL_Renderer* renderer, const SDL_FRect* rect);
+```
+
+<div class="mt-4 text-base">
+
+| La fonction demande | On a | On écrit |
+|---|---|---|
+| `SDL_Event* event` | `event`, une variable ordinaire | `&event` |
+| `const SDL_FRect* rect` | `ball`, une variable ordinaire | `&ball` |
+| `SDL_Renderer* renderer` | `renderer`, déjà une adresse | `renderer` |
+
+</div>
+
+<div v-click class="mt-4 text-base">
+
+**Elle demande une étoile, et tu as une variable ordinaire ? Mets un `&`.**
+
+</div>
+
+<div v-click class="essai">
+
+**Essaie** : retire le `&` devant `ball`, et lis l'erreur.
+
+</div>
+
+<p class="ndp-credit">📄 <a href="/ressources/pong_2_terrain/main.cpp" download>main.cpp de l'étape 2</a></p>
+
+<!--
+Pour event, SDL avait besoin de l'adresse pour écrire. Pour le rectangle, elle
+ne fait que lire : une copie aurait pu suffire, mais la fonction demande une
+adresse. const est une promesse : « je ne le modifie pas ».
+renderer est déjà une adresse, celle que SDL_CreateRenderer nous a donnée.
 -->
 
 ---
@@ -660,8 +760,9 @@ bool nonColliding(SDL_FRect a, SDL_FRect b) {
 
 <!--
 Les prototypes au-dessus de main(), les définitions après.
-Les fonctions reçoivent des copies des rectangles : pas besoin de carte de
-visite, puisqu'on ne modifie rien.
+Pas d'étoile dans ces prototypes : on donne les rectangles eux-mêmes, sans &,
+et les fonctions en reçoivent une copie. Faire la comparaison avec
+SDL_RenderFillRect.
 -->
 
 ---
@@ -802,7 +903,7 @@ void setup();
 void handleInputs();
 void update();
 void draw();
-void cleanup();
+void clean();
 ```
 
 ```cpp
@@ -857,7 +958,7 @@ void setup() {
 
 ```cpp
 // Rend à SDL tout ce qu'on lui a demandé
-void cleanup() {
+void clean() {
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     SDL_Quit();
@@ -907,7 +1008,7 @@ int main() {
         draw();
     }
 
-    cleanup();
+    clean();
     return 0;
 }
 ```
@@ -1005,7 +1106,7 @@ breadcrumb: 1 — Pong / À vous
 <b>🔥</b> = exercice avancé
 </div>
 
-<p class="ndp-credit">📄 <a href="/ressources/cours/pdf/pong.pdf" download>cours complet (PDF)</a> · <a href="/ressources/cours/pong.md" download>md</a></p>
+<p class="ndp-credit">📄 <a href="/ressources/cours/pdf/01-pong.pdf" download>cours complet (PDF)</a> · <a href="/ressources/cours/01-pong.md" download>md</a></p>
 
 <!--
 5. Comparer les centres : float ecart = (ball.y + ball.h / 2) -

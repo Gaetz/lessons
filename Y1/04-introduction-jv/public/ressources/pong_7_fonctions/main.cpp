@@ -4,7 +4,7 @@ void setup();
 void handleInputs();
 void update();
 void draw();
-void cleanup();
+void clean();
 
 bool nonColliding(SDL_FRect a, SDL_FRect b);
 bool colliding(SDL_FRect a, SDL_FRect b);
@@ -27,7 +27,7 @@ int main() {
         draw();
     }
 
-    cleanup();
+    clean();
     return 0;
 }
 
@@ -105,7 +105,7 @@ void draw() {
 }
 
 // Rend à SDL tout ce qu'on lui a demandé
-void cleanup() {
+void clean() {
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     SDL_Quit();

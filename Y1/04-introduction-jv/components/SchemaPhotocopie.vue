@@ -51,7 +51,7 @@ withDefaults(defineProps<{ steps?: number; mode?: 'copie' | 'carte' }>(), { step
       <text class="mono" x="570" y="22" text-anchor="middle" style="font-size: 15px; font-weight: 700">deuxiemeAttaquant</text>
       <rect class="box" x="480" y="60" width="180" height="70" rx="5" style="stroke: var(--ndp-orange)" />
       <text class="mono" x="498" y="88" style="font-size: 14px">&amp;dracaufeu</text>
-      <text class="sub" x="498" y="111">« la fiche est là-bas »</text>
+      <text class="sub" x="498" y="111">l'adresse mémoire de la fiche</text>
       <text class="sub" x="570" y="176" text-anchor="middle">une carte de visite</text>
     </g>
 

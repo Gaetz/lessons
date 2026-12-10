@@ -1,4 +1,4 @@
-# Pong — Écrire sa première boucle de jeu avec SDL3
+# Cours 01 — Pong : écrire sa première boucle de jeu avec SDL3
 
 > **Avant** : les variables, `if`, `while`, les fonctions et les variables globales ; `setup()`, `update()` et `draw()` d'openFrameworks.
 >
@@ -65,36 +65,13 @@ int main() {
 }
 ```
 
-Lance : une fenêtre s'ouvre, et se ferme quand tu cliques sur la croix. Elle est vide, c'est normal. Tous les jeux ont ces trois temps : **préparer**, **boucler**, **nettoyer**.
+Lance : une fenêtre s'ouvre, et se ferme quand tu cliques sur la croix. Elle est vide, c'est normal.
 
-### Préparer
+Deux choses sont nouvelles dans ce programme : l'**étoile** de `SDL_Window*`, et les lignes `Destroy` à la fin, alors qu'on n'a jamais détruit un `int`. Pour les comprendre, il faut d'abord savoir où un programme range ses données. On lira ensuite le code ligne par ligne.
 
-- `SDL_Init` réveille SDL. On lui demande la partie vidéo.
-- `SDL_CreateWindow` crée une fenêtre : son titre, sa largeur, sa hauteur, et 0 pour « aucune option ».
-- `SDL_CreateRenderer` crée le **renderer**, l'outil qui dessine dans cette fenêtre. `nullptr` veut dire ici « choisis toi-même la meilleure façon de dessiner ».
+### La pile : la mémoire automatique
 
-### L'étoile : une carte de visite
-
-Pourquoi `SDL_Window*`, avec une étoile ? La fenêtre est un gros objet, que SDL fabrique et range chez elle, dans la mémoire. Elle ne nous donne pas la fenêtre : elle nous donne une **carte de visite**, qui indique où la trouver.
-
-`window` est donc une carte de visite. Quand on écrit `SDL_DestroyWindow(window)`, on tend la carte à SDL : « la fenêtre qui se trouve à cette adresse, détruis-la ». Cette carte de visite s'appelle un **pointeur**.
-
-### Boucler
-
-`while (!gameover)` se lit « tant que la partie n'est pas finie ». Sans cette boucle, le programme arriverait tout de suite à la fin, et la fenêtre se fermerait aussitôt.
-
-Pendant ce temps, le joueur agit : il clique, il appuie sur une touche. Chaque action est un **événement**, que SDL range dans une file d'attente.
-
-- `SDL_Event event{};` prépare une boîte vide pour recevoir un événement.
-- `SDL_PollEvent(&event)` prend l'événement suivant dans la file et le range dans notre boîte. Elle répond `true` tant qu'il y en avait un : le `while` vide donc toute la file.
-- `&event` est **la carte de visite de notre boîte**. SDL doit écrire dans notre boîte à nous, pas dans une copie : on lui dit donc où elle se trouve.
-- `SDL_EVENT_QUIT` est l'événement « on a cliqué sur la croix ».
-
-### La pile et le tas : deux mémoires
-
-Pourquoi faut-il détruire la fenêtre, alors qu'on n'a jamais détruit un `int` ? Parce qu'un programme range ses données dans deux mémoires différentes.
-
-**La pile** (*stack*) est la mémoire **automatique**. Toutes les variables que tu crées dans une fonction y sont rangées. Leur place est réservée à leur création, et libérée toute seule quand on sort du **bloc**, c'est-à-dire à l'accolade fermante :
+Toutes les variables que tu crées dans une fonction sont rangées dans **la pile** (*stack*). Leur place est réservée à leur création, et libérée toute seule quand on sort du **bloc**, c'est-à-dire à l'accolade fermante :
 
 ```cpp
 int main() {
@@ -110,17 +87,33 @@ int main() {
 }                               // score disparaît ici
 ```
 
-Tu n'as rien à faire. Dans notre programme, `event` est créée dans la boucle : elle disparaît à la fin de chaque tour, et une nouvelle est créée au tour suivant.
+Tu n'as rien à faire : c'est pour cela qu'on n'a jamais détruit un `int`.
 
-**Le tas** (*heap*) est la mémoire **manuelle**. Ce qu'on y range y reste, même après l'accolade, **jusqu'à ce qu'on le libère soi-même**. C'est là que SDL range la fenêtre : `SDL_CreateWindow` lui réserve une place dans le tas, et `SDL_DestroyWindow` la libère.
+### Le tas : la mémoire manuelle
 
-Un objet du tas n'a pas de nom de variable. Le seul moyen de le retrouver, c'est de connaître son adresse : voilà pourquoi **le tas a besoin des pointeurs**. La variable `window` est dans la pile, mais ce n'est que la carte de visite. La fenêtre, elle, est dans le tas.
+Ce qu'on range dans **le tas** (*heap*) y reste, même après l'accolade, **jusqu'à ce qu'on le libère soi-même**. C'est là que SDL range la fenêtre : `SDL_CreateWindow` lui réserve une place dans le tas, et `SDL_DestroyWindow` la libère.
+
+Mais un objet du tas n'a pas de nom de variable. Comment le retrouver ?
+
+### L'étoile : une adresse mémoire
+
+SDL ne nous donne pas la fenêtre entière : elle nous donne son **adresse mémoire**, c'est-à-dire l'endroit où elle est rangée.
+
+Pour ne pas confondre les deux, pense à une **carte de visite**. La carte n'est pas la personne : elle porte seulement son adresse. Elle est toute petite, même si elle mène à quelque chose de très grand.
+
+```cpp
+    SDL_Window* window = SDL_CreateWindow("Pong", 800, 600, 0);
+```
+
+`window` est une carte de visite : elle contient l'adresse de la fenêtre. Une variable qui contient une adresse mémoire s'appelle un **pointeur**, et l'étoile après le type l'annonce. Voilà pourquoi **le tas a besoin des pointeurs** : sans l'adresse, l'objet est introuvable.
+
+Attention à ne pas tout mélanger : la variable `window` est dans la **pile**, mais ce n'est que la carte. La fenêtre, elle, est dans le **tas**.
 
 | | La pile | Le tas |
 |---|---|---|
 | Réservée | à la création de la variable | sur demande : `SDL_CreateWindow` |
 | Libérée | toute seule, à l'accolade fermante | par toi : `SDL_DestroyWindow` |
-| On y accède | par le nom de la variable | par un pointeur, la carte de visite |
+| On y accède | par le nom de la variable | par son adresse, dans un pointeur |
 | Exemples | `gameover`, `event`, et la carte `window` | la fenêtre, le renderer |
 
 Que se passe-t-il si on oublie de libérer ? À l'accolade, la carte `window` disparaît, comme toute variable de la pile. Mais la fenêtre reste dans le tas, et plus personne ne sait où elle est : on ne peut plus ni l'utiliser, ni la libérer. C'est une **fuite mémoire**.
@@ -129,9 +122,30 @@ Que se passe-t-il si on oublie de libérer ? À l'accolade, la carte `window` di
 
 Quand le programme se termine, le système récupère toute sa mémoire : ici, l'oubli ne se verrait pas. Mais un jeu qui tourne pendant des heures, et qui oublie un peu de mémoire à chaque niveau, finit par en manquer.
 
-### Nettoyer
+### Le programme, en trois temps
 
-Ce qu'on a demandé à SDL, on le lui rend, **avant** que les cartes de visite disparaissent. On procède dans l'ordre inverse : le renderer, la fenêtre, puis SDL elle-même. La règle est simple : **à chaque `Create`, son `Destroy`**.
+Tu as maintenant tout ce qu'il faut pour lire le code. Tous les jeux ont ces trois temps : **préparer**, **boucler**, **nettoyer**.
+
+**Préparer**
+
+- `SDL_Init` réveille SDL. On lui demande la partie vidéo.
+- `SDL_CreateWindow` crée une fenêtre : son titre, sa largeur, sa hauteur, et 0 pour « aucune option ».
+- `SDL_CreateRenderer` crée le **renderer**, l'outil qui dessine dans cette fenêtre. `nullptr` veut dire ici « choisis toi-même la meilleure façon de dessiner ».
+
+**Boucler**
+
+`while (!gameover)` se lit « tant que la partie n'est pas finie ». Sans cette boucle, le programme arriverait tout de suite à la fin, et la fenêtre se fermerait aussitôt.
+
+Pendant ce temps, le joueur agit : il clique, il appuie sur une touche. Chaque action est un **événement**, que SDL range dans une file d'attente.
+
+- `SDL_Event event{};` prépare une boîte vide pour recevoir un événement. Elle est dans la pile : elle disparaît à la fin de chaque tour, et une nouvelle est créée au tour suivant.
+- `SDL_PollEvent(&event)` prend l'événement suivant dans la file et le range dans notre boîte. Elle répond `true` tant qu'il y en avait un : le `while` vide donc toute la file.
+- `&event` est **l'adresse mémoire de notre boîte**. Le signe `&` se lit « l'adresse de » : devant n'importe quelle variable, il dit où elle est rangée. SDL doit écrire dans notre boîte à nous, pas dans une copie : il lui faut donc son adresse.
+- `SDL_EVENT_QUIT` est l'événement « on a cliqué sur la croix ».
+
+**Nettoyer**
+
+Ce qu'on a demandé à SDL, on le lui rend avec `SDL_DestroyWindow(window)` : « la fenêtre qui se trouve à cette adresse, détruis-la ». Il faut le faire **avant** que les cartes de visite disparaissent. On procède dans l'ordre inverse : le renderer, la fenêtre, puis SDL elle-même. La règle est simple : **à chaque `Create`, son `Destroy`**.
 
 > **Essaie** : change le titre et la taille de la fenêtre. Puis mets la ligne `gameover = true;` en commentaire, et clique sur la croix. Que se passe-t-il, et pourquoi ? (Pour arrêter le programme : le carré rouge de Visual Studio.)
 
@@ -178,10 +192,28 @@ Puis, dans la boucle de jeu, **après** le `while` des événements :
 Dessiner une image se fait toujours dans cet ordre :
 
 1. **Effacer** : `SDL_RenderClear` remplit toute la fenêtre avec la couleur choisie.
-2. **Dessiner** : `SDL_SetRenderDrawColor` choisit une couleur (rouge, vert, bleu, opacité, de 0 à 255), et `SDL_RenderFillRect` remplit un rectangle. SDL veut la carte de visite du rectangle, d'où le `&`.
+2. **Dessiner** : `SDL_SetRenderDrawColor` choisit une couleur (rouge, vert, bleu, opacité, de 0 à 255), et `SDL_RenderFillRect` remplit un rectangle. SDL demande l'adresse du rectangle, d'où le `&`.
 3. **Présenter** : `SDL_RenderPresent` montre le résultat. Jusque-là, SDL dessinait sur une feuille cachée. Le joueur ne voit donc jamais une image à moitié faite.
 
-> **Essaie** : dessine le filet, un rectangle fin au milieu du terrain. Puis déplace `SDL_RenderClear` juste avant `SDL_RenderPresent` : que reste-t-il à l'écran ?
+### Quand faut-il un `&` ?
+
+Pour `event`, SDL avait besoin de l'adresse pour **écrire** dans notre boîte. Ici, elle ne fait que **lire** le rectangle : une copie aurait pu suffire. Mais c'est la fonction qui décide de ce qu'elle veut recevoir, et elle le dit dans son prototype :
+
+```cpp
+bool SDL_RenderFillRect(SDL_Renderer* renderer, const SDL_FRect* rect);
+```
+
+`SDL_FRect*`, avec une étoile : elle veut l'**adresse** d'un rectangle, pas le rectangle. Le mot `const` est une promesse : « je le lis, je ne le modifie pas ».
+
+| La fonction demande | On a | On écrit |
+|---|---|---|
+| `SDL_Event* event` | `event`, une variable ordinaire | `&event` |
+| `const SDL_FRect* rect` | `ball`, une variable ordinaire | `&ball` |
+| `SDL_Renderer* renderer` | `renderer`, déjà une adresse | `renderer` |
+
+La règle : **si la fonction demande une étoile et que tu as une variable ordinaire, mets un `&`**. `renderer` n'en a pas besoin, car c'est déjà une adresse : celle que `SDL_CreateRenderer` nous a donnée.
+
+> **Essaie** : retire le `&` devant `ball`, et lis l'erreur : le compilateur attendait une adresse, et tu lui donnes un rectangle. Remets-le. Ensuite, dessine le filet, un rectangle fin au milieu du terrain. Puis déplace `SDL_RenderClear` juste avant `SDL_RenderPresent` : que reste-t-il à l'écran ?
 
 ## 4. Étape 3 — bouger la raquette
 
@@ -292,6 +324,8 @@ Pour chaque cas, fais un dessin. `a.x` est le bord gauche de `a`, et `a.x + a.w`
 
 Ensuite, `colliding` n'a plus qu'à répondre le contraire, avec `!`.
 
+Nos deux fonctions demandent un `SDL_FRect`, **sans étoile**. On leur donnera donc les rectangles eux-mêmes, sans `&`, et elles en recevront une copie. Pour comparer des positions, c'est suffisant.
+
 Dans la boucle, après les rebonds en haut et en bas :
 
 ```cpp
@@ -342,7 +376,7 @@ void setup();
 void handleInputs();
 void update();
 void draw();
-void cleanup();
+void clean();
 ```
 
 Il y a un obstacle : une variable créée dans `main()` n'existe que dans `main()`. Or `update()` déplace la balle, et `draw()` la dessine. On sort donc les variables partagées **au-dessus** de `main()`, en variables globales. Elles ne sont dans aucun bloc : elles existent donc pendant tout le programme.
@@ -358,7 +392,7 @@ float ballSpeedX{ -4 };
 float ballSpeedY{ 2 };
 ```
 
-`window` et `renderer` commencent à `nullptr` : des cartes de visite **vierges**, sans adresse. C'est `setup()` qui les remplit :
+`window` et `renderer` commencent à `nullptr` : des cartes de visite **vierges** : elles ne contiennent encore aucune adresse. C'est `setup()` qui les remplit :
 
 ```cpp
 // Prépare SDL, la fenêtre et le renderer
@@ -379,7 +413,7 @@ Déplace ensuite chaque morceau dans sa fonction, sans en changer une ligne :
 | `handleInputs()` | *Les événements* : la boîte `event` et son `while` |
 | `update()` | *Mettre à jour* : la balle, l'adversaire, les rebonds |
 | `draw()` | *Dessiner* : de la première couleur à `SDL_RenderPresent` |
-| `cleanup()` | *Nettoyer* : les deux `Destroy` et `SDL_Quit` |
+| `clean()` | *Nettoyer* : les deux `Destroy` et `SDL_Quit` |
 
 Et voici tout ce qui reste dans `main()` :
 
@@ -393,7 +427,7 @@ int main() {
         draw();
     }
 
-    cleanup();
+    clean();
     return 0;
 }
 ```
@@ -432,7 +466,8 @@ Tu reconnais ces noms : `setup`, `update`, `draw`. C'est ce qu'openFrameworks fa
 - Une **vitesse** est ce qu'on ajoute à la position à chaque tour. Rebondir, c'est changer son signe.
 - La **synchronisation verticale** donne à la boucle le rythme de l'écran.
 - Pour tester une collision, on cherche les cas où les rectangles **ne se touchent pas**, et on inverse.
-- Un **pointeur** est une **carte de visite** : il indique où se trouve l'objet. SDL nous en donne (`SDL_Window*`), et nous en demande (`&event`, `&ball`).
+- Un **pointeur** contient une **adresse mémoire** : l'endroit où un objet est rangé, pas l'objet entier. C'est une carte de visite.
+- `&` devant une variable donne son adresse. Si une fonction demande une étoile, on lui donne une adresse : `&event`, `&ball`.
 - La **pile** se libère toute seule, à l'accolade fermante. Le **tas** garde tout jusqu'à ce qu'on le libère soi-même, et on n'y accède que par un pointeur. À chaque `Create`, son `Destroy`.
 
 Il reste une gêne : la position de la balle est dans `ball`, mais sa vitesse est à côté, dans deux variables séparées. On aimerait une boîte `Ball` qui contienne tout. Dans le prochain cours, tu apprendras à fabriquer **tes propres boîtes**.
