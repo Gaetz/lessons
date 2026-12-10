@@ -1,7 +1,7 @@
 ---
 theme: ../../theme-ndp
-title: Introduction au jeu vidéo
-info: Y1 — 04-introduction-jv
+title: Introduction au jeu vidéo — de la boucle de jeu aux objets
+info: Y1 — 04-introduction-jv. Pong, Pokémon et Lunar Lander en C++, avec SDL3.
 layout: cover
 class: text-left
 mdc: true
@@ -9,25 +9,21 @@ mdc: true
 
 # Introduction au jeu vidéo
 
-## Sous-titre
+## De la boucle de jeu aux objets, en C++
 
 Y1 &mdash; Notre-Dame Providence &times; ARTFX
 
+<!--
+On garde le C++ du module Code et pixels, mais on quitte openFrameworks.
+Trois jeux : Pong pour écrire soi-même la boucle de jeu, un combat Pokémon
+en texte pour apprendre à fabriquer ses types, et un Lunar Lander qui réunit
+les deux.
+-->
+
 ---
-layout: section
-breadcrumb: Introduction au jeu vidéo
+src: ./pages/00-module.md
 ---
 
-# Première partie
-
 ---
-layout: default
-breadcrumb: Introduction au jeu vidéo
+src: ./pages/01-pong.md
 ---
-
-# Un titre
-
-- Un point
-- Un autre
-
-<!-- Notes orateur ici. -->

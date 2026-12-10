@@ -1,0 +1,111 @@
+/* Leçon dense en code : on resserre la typographie par rapport au thème.
+   Chargé automatiquement par Slidev (style.css à la racine de la leçon). */
+
+/* chiffres alignés : Raleway dessine sinon le 0 comme un « o » — illisible
+   dans « SDL_FRect{ 0, 300… », les valeurs des tableaux */
+.slidev-layout {
+  font-variant-numeric: lining-nums;
+}
+
+/* titres plus compacts : « Étape draw() — ... » doit tenir sur une ligne */
+.slidev-layout h1 {
+  font-size: 2rem;
+  margin-bottom: 0.8rem;
+}
+.slidev-layout h1 code {
+  font-size: 0.85em;
+}
+
+/* blocs de code : plus petits et plus denses que le réglage du thème */
+.slidev-layout .slidev-code {
+  font-size: 0.78rem !important;
+  line-height: 1.45 !important;
+  padding: 0.6rem 0.8rem !important;
+}
+
+/* tableaux (réglages, cases de SDL_FRect) : le thème ne les espace pas */
+.slidev-layout table {
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+.slidev-layout th,
+.slidev-layout td {
+  padding: 0.25em 0.9em;
+  border-bottom: 1px solid #e4e4e4;
+  text-align: left;
+}
+.slidev-layout th {
+  border-bottom: 2px solid var(--ndp-ink);
+}
+
+/* listes : puces et numéros visibles (la remise à zéro d'UnoCSS les retire) */
+.slidev-layout li {
+  margin: 0.4em 0;
+}
+.slidev-layout ul { list-style: disc; padding-left: 1.2em; }
+.slidev-layout ol { list-style: decimal; padding-left: 1.4em; }
+.slidev-layout ol li::marker { color: var(--ndp-orange); font-weight: 800; }
+
+/* Leçon dense : pas de pied de page (filet + logos du bas), le contenu
+   récupère la place — mais une marge basse garantit que le texte ne colle
+   jamais le bord du document. Les logos du haut restent. */
+.ndp-rule {
+  display: none;
+}
+.ndp-logos[style*="bottom"] {
+  display: none;
+}
+.slidev-layout.ndp-content {
+  padding-bottom: 2.4rem;
+}
+
+/* split : plusieurs blocs de code à droite s'empilent au lieu de se mettre
+   côte à côte (le thème les range en ligne), la colonne de texte garde sa place */
+.ndp-split-r {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.8rem;
+}
+.ndp-split-r > .slidev-code-wrapper,
+.ndp-split-r > .slidev-code-wrapper > .slidev-code {
+  width: 100%;
+  margin: 0;
+}
+
+/* la ligne de téléchargements descend dans l'espace libéré */
+.ndp-credit {
+  bottom: 0.9rem;
+}
+
+/* « Essaie » : la pratique en bleu NDP, comme dans les documents */
+.essai {
+  margin-top: 1rem;
+  padding: 0.5rem 0.9rem;
+  font-size: 1rem;
+  background: #eef3f8;
+  border-left: 3px solid var(--ndp-blue);
+}
+.essai p { margin: 0; }
+
+/* ------------------------------------------------------------------
+   Schémas (components/Schema*.vue) : SVG en ligne, classes communes.
+   Orange = ce qu'on montre, bleu = ce qui est chez SDL.
+   ------------------------------------------------------------------ */
+.sch { display: block; width: 100%; height: auto; overflow: visible; }
+/* lining-nums : sinon Raleway dessine 0 comme un « o » (chiffres elzéviriens) */
+.sch text { font-family: 'Raleway', sans-serif; font-variant-numeric: lining-nums; }
+.sch .t    { font-size: 15px; font-weight: 800; fill: var(--ndp-ink); }
+.sch .sub  { font-size: 11px; font-weight: 500; fill: var(--ndp-grey); }
+.sch .lab  { font-size: 12px; font-weight: 800; fill: var(--ndp-orange); letter-spacing: .04em; }
+.sch .cap  { font-size: 13px; font-weight: 600; fill: var(--ndp-ink); }
+.sch .num  { font-size: 12px; font-weight: 800; fill: #fff; }
+.sch .mono { font-family: 'JetBrains Mono', monospace; font-size: 11px; fill: var(--ndp-ink); }
+.sch .box   { fill: #fff; stroke: var(--ndp-ink); stroke-width: 1.5; }
+.sch .line  { fill: none; stroke: var(--ndp-ink); stroke-width: 1.5; }
+.sch .thin  { fill: none; stroke: var(--ndp-grey); stroke-width: 1; }
+.sch .ghost { fill: none; stroke: var(--ndp-grey); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.sch .arr   { fill: none; stroke: var(--ndp-orange); stroke-width: 2; }
+.sch .head  { fill: var(--ndp-orange); }
+.sch .dot   { fill: var(--ndp-orange); }
+.sch .st  { transition: opacity .35s ease, fill .35s ease; }
+.sch .off { opacity: 0; }

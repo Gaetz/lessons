@@ -2,7 +2,8 @@
 
 État : **documents et code des trois blocs écrits** (`pong.md`,
 `pokemon-struct.md`, `pokemon-classes.md`, `lunar-lander.md`, un dossier par
-étape). **Aucune diapo n'est écrite.**
+étape). **Diapos : ouverture du module et bloc 1 (Pong) écrites ; blocs 2 et 3
+à faire.**
 
 ## Cadre
 
@@ -42,13 +43,15 @@ Code de référence : dépôt `CoursBTS`, dossiers `00_IntroSDL`, `01_Pokemon`,
 | `nullptr` | une carte vierge |
 | `&event`, `&ball` | écrire la carte de `event`, de `ball` |
 | `carte->hp` | aller à l'adresse de la carte, ouvrir `hp` |
+| une variable de la **pile** | libérée toute seule à l'accolade fermante ; la carte elle-même y est rangée |
+| un objet du **tas** | reste jusqu'à ce qu'on le libère ; on ne le retrouve que par sa carte |
 | `SDL_DestroyTexture(texture)` | l'endroit est vidé ; toutes les cartes qui y menaient sont périmées |
 
 ## Bloc 1 — Pong : la boucle de jeu (`00_IntroSDL`)
 
 | # | Étape | Ce qu'on apprend |
 |---|---|---|
-| S1 | Une fenêtre qui reste ouverte | projet SDL3, `while (!gameover)`, événements, **la carte de visite** (`window`, `renderer`, `&event`) |
+| S1 | Une fenêtre qui reste ouverte | projet SDL3, `while (!gameover)`, événements, **la carte de visite** (`window`, `renderer`, `&event`), **la pile et le tas** |
 | S2 | Dessiner le terrain | effacer / dessiner / présenter ; `SDL_FRect`, une boîte à quatre cases fournie par SDL (on fabriquera les nôtres au bloc 2) |
 | S3 | Bouger la raquette | `SDL_EVENT_KEY_DOWN`, modifier `leftPaddle.y` |
 | S4 | Lancer la balle | vitesse, rebond en haut et en bas, synchronisation verticale |
@@ -161,16 +164,42 @@ Images `cours/img/lunar-*.png` : captures des vrais programmes.
 
 Exercices : voir le document.
 
-## Fichiers prévus
+## Structure
 
     slides.md                      couverture + src des pages
-    pages/00-module.md             contrat, carte du module, la carte de visite
+    pages/00-module.md             ouverture, carte du module
     pages/01-pong.md               bloc 1
-    pages/02-pokemon.md            bloc 2
-    pages/03-lunar-lander.md       bloc 3 + clôture
+    pages/02-pokemon.md            bloc 2 (à écrire)
+    pages/03-lunar-lander.md       bloc 3 + clôture (à écrire)
     public/ressources/             un dossier complet par étape (pong_1_fenetre, …)
-    public/ressources/cours/       les documents + README.md
-    components/                    SchemaCarteVisite, SchemaCollision, SchemaHeritage
+    public/ressources/cours/       les documents + README.md, img/, pdf/
+    components/                    les schémas (Schema*.vue)
 
-Gabarits des diapos et des documents : ceux de Y1/01 et Y1/05 (voir leurs
-CLAUDE.md). Noms en anglais comme dans `CoursBTS`, commentaires en français.
+**Ne pas renommer** les dossiers d'étape : les diapos les lient pour le
+téléchargement (ligne `ndp-credit`).
+
+## Diapos
+
+Gabarit de Y1/01 et Y1/05 (voir leurs CLAUDE.md), avec ces choix :
+
+- le code est celui des étapes, **désindenté** pour gagner de la largeur ;
+- les surlignages par clic finissent par `|all`, pour que le PDF montre tout
+  le code ;
+- chaque étape finit par un « Essaie » (classe `.essai`, bleu NDP), sa réponse
+  est dans les notes ;
+- les exercices du document sont repris **en entier** dans les diapos « À
+  vous », corrigés dans les notes ;
+- `style.css` vient de Y1/05 ; il rend en plus les puces et les numéros de
+  listes, que le thème n'affiche pas.
+
+| Composant | Diapo | Clics |
+|---|---|---|
+| `SchemaCarteVisite` | Pong 1, `window` et `&event` | 3 (+ 1 pour la phrase) |
+| `SchemaPileTas` | Pong 1, la pile se vide seule, le tas non | 3 (+ 1 pour la phrase) |
+| `SchemaPasTouche` | Pong 5, les quatre cas sans contact | 5 |
+| `SchemaBoucle` | Pong 7, la boucle de jeu (`fonctions` affiche les noms) | 6 |
+
+Diapos, document et PDF avancent ensemble : toute modification de l'un se
+reporte dans les autres.
+
+Noms en anglais comme dans `CoursBTS`, commentaires en français.

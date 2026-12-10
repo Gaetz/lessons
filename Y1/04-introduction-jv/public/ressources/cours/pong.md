@@ -90,9 +90,48 @@ Pendant ce temps, le joueur agit : il clique, il appuie sur une touche. Chaque a
 - `&event` est **la carte de visite de notre boîte**. SDL doit écrire dans notre boîte à nous, pas dans une copie : on lui dit donc où elle se trouve.
 - `SDL_EVENT_QUIT` est l'événement « on a cliqué sur la croix ».
 
+### La pile et le tas : deux mémoires
+
+Pourquoi faut-il détruire la fenêtre, alors qu'on n'a jamais détruit un `int` ? Parce qu'un programme range ses données dans deux mémoires différentes.
+
+**La pile** (*stack*) est la mémoire **automatique**. Toutes les variables que tu crées dans une fonction y sont rangées. Leur place est réservée à leur création, et libérée toute seule quand on sort du **bloc**, c'est-à-dire à l'accolade fermante :
+
+```cpp
+int main() {
+    int score{ 0 };
+
+    if (score == 0) {
+        int bonus{ 10 };
+        score = score + bonus;
+    }                           // bonus disparaît ici
+
+    score = score + bonus;      // erreur : bonus n'existe plus
+    return 0;
+}                               // score disparaît ici
+```
+
+Tu n'as rien à faire. Dans notre programme, `event` est créée dans la boucle : elle disparaît à la fin de chaque tour, et une nouvelle est créée au tour suivant.
+
+**Le tas** (*heap*) est la mémoire **manuelle**. Ce qu'on y range y reste, même après l'accolade, **jusqu'à ce qu'on le libère soi-même**. C'est là que SDL range la fenêtre : `SDL_CreateWindow` lui réserve une place dans le tas, et `SDL_DestroyWindow` la libère.
+
+Un objet du tas n'a pas de nom de variable. Le seul moyen de le retrouver, c'est de connaître son adresse : voilà pourquoi **le tas a besoin des pointeurs**. La variable `window` est dans la pile, mais ce n'est que la carte de visite. La fenêtre, elle, est dans le tas.
+
+| | La pile | Le tas |
+|---|---|---|
+| Réservée | à la création de la variable | sur demande : `SDL_CreateWindow` |
+| Libérée | toute seule, à l'accolade fermante | par toi : `SDL_DestroyWindow` |
+| On y accède | par le nom de la variable | par un pointeur, la carte de visite |
+| Exemples | `gameover`, `event`, et la carte `window` | la fenêtre, le renderer |
+
+Que se passe-t-il si on oublie de libérer ? À l'accolade, la carte `window` disparaît, comme toute variable de la pile. Mais la fenêtre reste dans le tas, et plus personne ne sait où elle est : on ne peut plus ni l'utiliser, ni la libérer. C'est une **fuite mémoire**.
+
+![Pendant le jeu, la carte est dans la pile et la fenêtre dans le tas ; sans nettoyage, la carte disparaît et la fenêtre est perdue ; avec nettoyage, tout est rendu](img/pong-pile-tas.svg)
+
+Quand le programme se termine, le système récupère toute sa mémoire : ici, l'oubli ne se verrait pas. Mais un jeu qui tourne pendant des heures, et qui oublie un peu de mémoire à chaque niveau, finit par en manquer.
+
 ### Nettoyer
 
-Ce qu'on a demandé à SDL, on le lui rend, dans l'ordre inverse : le renderer, la fenêtre, puis SDL elle-même.
+Ce qu'on a demandé à SDL, on le lui rend, **avant** que les cartes de visite disparaissent. On procède dans l'ordre inverse : le renderer, la fenêtre, puis SDL elle-même. La règle est simple : **à chaque `Create`, son `Destroy`**.
 
 > **Essaie** : change le titre et la taille de la fenêtre. Puis mets la ligne `gameover = true;` en commentaire, et clique sur la croix. Que se passe-t-il, et pourquoi ? (Pour arrêter le programme : le carré rouge de Visual Studio.)
 
@@ -306,7 +345,7 @@ void draw();
 void cleanup();
 ```
 
-Il y a un obstacle : une variable créée dans `main()` n'existe que dans `main()`. Or `update()` déplace la balle, et `draw()` la dessine. On sort donc les variables partagées **au-dessus** de `main()`, en variables globales :
+Il y a un obstacle : une variable créée dans `main()` n'existe que dans `main()`. Or `update()` déplace la balle, et `draw()` la dessine. On sort donc les variables partagées **au-dessus** de `main()`, en variables globales. Elles ne sont dans aucun bloc : elles existent donc pendant tout le programme.
 
 ```cpp
 SDL_Window* window{ nullptr };
@@ -331,7 +370,7 @@ void setup() {
 }
 ```
 
-> **Piège** : dans `setup()`, n'écris pas `SDL_Window* window = ...`. Avec le type devant, tu créerais une **nouvelle** variable, qui disparaît à la fin de `setup()`. La variable globale resterait vierge, et rien ne se dessinerait.
+> **Piège** : dans `setup()`, n'écris pas `SDL_Window* window = ...`. Avec le type devant, tu créerais une **nouvelle** variable, dans la pile, qui disparaît à l'accolade de `setup()`. La fenêtre resterait dans le tas, mais sa carte serait perdue. La variable globale, elle, resterait vierge, et rien ne se dessinerait.
 
 Déplace ensuite chaque morceau dans sa fonction, sans en changer une ligne :
 
@@ -394,5 +433,6 @@ Tu reconnais ces noms : `setup`, `update`, `draw`. C'est ce qu'openFrameworks fa
 - La **synchronisation verticale** donne à la boucle le rythme de l'écran.
 - Pour tester une collision, on cherche les cas où les rectangles **ne se touchent pas**, et on inverse.
 - Un **pointeur** est une **carte de visite** : il indique où se trouve l'objet. SDL nous en donne (`SDL_Window*`), et nous en demande (`&event`, `&ball`).
+- La **pile** se libère toute seule, à l'accolade fermante. Le **tas** garde tout jusqu'à ce qu'on le libère soi-même, et on n'y accède que par un pointeur. À chaque `Create`, son `Destroy`.
 
 Il reste une gêne : la position de la balle est dans `ball`, mais sa vitesse est à côté, dans deux variables séparées. On aimerait une boîte `Ball` qui contienne tout. Dans le prochain cours, tu apprendras à fabriquer **tes propres boîtes**.
