@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" width="560" font-family="Helvetica, Arial, sans-serif" font-size="16">
+  <rect width="640" height="330" fill="#ffffff"/>
+  <defs>
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#EA5027"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0F6FA5"/></marker>
+  </defs>
+  <!-- angle de 35 degrés, longueur 220 : dx = 126.2, dy = 180.2 -->
+  <line x1="220" y1="280" x2="220" y2="60" stroke="#999" stroke-dasharray="5 5"/>
+  <path d="M220 200 A80 80 0 0 1 265.9 214.5" fill="none" stroke="#000" stroke-width="2"/>
+  <text x="232" y="188" font-weight="bold">angle</text>
+  <line x1="220" y1="280" x2="346.2" y2="99.8" stroke="#EA5027" stroke-width="5" marker-end="url(#o)"/>
+  <text x="300" y="215" fill="#EA5027" font-weight="bold">THRUST</text>
+  <line x1="220" y1="280" x2="220" y2="99.8" stroke="#0F6FA5" stroke-width="4" marker-end="url(#b)"/>
+  <line x1="220" y1="99.8" x2="346.2" y2="99.8" stroke="#0F6FA5" stroke-width="4" marker-end="url(#b)"/>
+  <text x="204" y="180" fill="#0F6FA5" text-anchor="end">vers le haut :</text>
+  <text x="204" y="202" fill="#0F6FA5" text-anchor="end" font-weight="bold">THRUST × cos(angle)</text>
+  <text x="240" y="62" fill="#0F6FA5">vers la droite :</text>
+  <text x="240" y="84" fill="#0F6FA5" font-weight="bold">THRUST × sin(angle)</text>
+  <circle cx="220" cy="280" r="7"/>
+  <text x="236" y="298">la sonde, penchée vers la droite</text>
+</svg>

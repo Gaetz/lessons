@@ -1,0 +1,43 @@
+#include <SDL3/SDL.h>
+
+int main() {
+    // Préparer
+    SDL_Init(SDL_INIT_VIDEO);
+    SDL_Window* window = SDL_CreateWindow("Pong", 800, 600, 0);
+    SDL_Renderer* renderer = SDL_CreateRenderer(window, nullptr);
+
+    bool gameover{ false };
+    SDL_FRect leftPaddle{ 0, 300, 25, 100 };
+    SDL_FRect rightPaddle{ 775, 100, 25, 100 };
+    SDL_FRect ball{ 400, 300, 25, 25 };
+
+    // La boucle de jeu
+    while (!gameover) {
+        // Les événements
+        SDL_Event event{};
+        while (SDL_PollEvent(&event)) {
+            if (event.type == SDL_EVENT_QUIT) {
+                gameover = true;
+            }
+        }
+
+        // Dessiner
+        SDL_SetRenderDrawColor(renderer, 0, 0, 50, 255);
+        SDL_RenderClear(renderer);
+
+        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+        SDL_RenderFillRect(renderer, &leftPaddle);
+        SDL_RenderFillRect(renderer, &rightPaddle);
+
+        SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+        SDL_RenderFillRect(renderer, &ball);
+
+        SDL_RenderPresent(renderer);
+    }
+
+    // Nettoyer
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+    SDL_Quit();
+    return 0;
+}

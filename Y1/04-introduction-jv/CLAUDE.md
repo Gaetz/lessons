@@ -1,0 +1,176 @@
+# Y1/04-introduction-jv — introduction au jeu vidéo
+
+État : **documents et code des trois blocs écrits** (`pong.md`,
+`pokemon-struct.md`, `pokemon-classes.md`, `lunar-lander.md`, un dossier par
+étape). **Aucune diapo n'est écrite.**
+
+## Cadre
+
+Module entre **Code et pixels** (Y1/01) et **Introduction à la 3D** (Y1/05).
+On quitte openFrameworks pour SDL3 : la boucle de jeu qu'`ofApp` cachait,
+on l'écrit soi-même. Puis on range le code : `struct`, classes, héritage.
+
+Prérequis réutilisés de Y1/01 : conditions, boucles et hasard (06 bis),
+`string` et `vector` (06 ter), fonctions (06 quater). **Les `struct` ne sont
+pas un prérequis** : le bloc 2 les enseigne comme si on les voyait pour la
+première fois, sans renvoi au cours 08 de Y1/01. De même pour les fonctions
+membres (2B) et le découpage `.h` / `.cpp` (L3).
+
+Fil rouge : **ranger ce qui va ensemble**. Des rectangles et des fonctions
+(Pong), des fiches puis des objets (Pokémon), une famille d'objets
+(Lunar Lander).
+
+Code de référence : dépôt `CoursBTS`, dossiers `00_IntroSDL`, `01_Pokemon`,
+`01_Pokemon++`, `02_LunarLander`. C'est l'état final de chaque partie ; les
+étapes ci-dessous y mènent.
+
+## Règles pédagogiques
+
+- **Copier d'abord.** Affectation, paramètre, `for (Sprite star : stars)` :
+  on copie chaque fois que c'est possible. « La fonction renvoie, l'appelant
+  range le résultat » est la règle.
+- **Pas de références (`&` dans un type).** Elles n'ont pas été introduites.
+- **Le moins de pointeurs possible** : ceux que SDL impose, et une seule
+  étape dédiée (P6).
+- **Une seule image pour le pointeur : la carte de visite.** Un pointeur est
+  une carte de visite vers l'endroit où la mémoire de l'objet est vraiment
+  allouée. La carte n'est pas l'objet ; copier la carte ne copie pas l'objet.
+
+| Écriture | Avec la carte de visite |
+|---|---|
+| `SDL_Window* window` | une carte qui mène à la fenêtre, rangée chez SDL |
+| `nullptr` | une carte vierge |
+| `&event`, `&ball` | écrire la carte de `event`, de `ball` |
+| `carte->hp` | aller à l'adresse de la carte, ouvrir `hp` |
+| `SDL_DestroyTexture(texture)` | l'endroit est vidé ; toutes les cartes qui y menaient sont périmées |
+
+## Bloc 1 — Pong : la boucle de jeu (`00_IntroSDL`)
+
+| # | Étape | Ce qu'on apprend |
+|---|---|---|
+| S1 | Une fenêtre qui reste ouverte | projet SDL3, `while (!gameover)`, événements, **la carte de visite** (`window`, `renderer`, `&event`) |
+| S2 | Dessiner le terrain | effacer / dessiner / présenter ; `SDL_FRect`, une boîte à quatre cases fournie par SDL (on fabriquera les nôtres au bloc 2) |
+| S3 | Bouger la raquette | `SDL_EVENT_KEY_DOWN`, modifier `leftPaddle.y` |
+| S4 | Lancer la balle | vitesse, rebond en haut et en bas, synchronisation verticale |
+| S5 | La collision | `nonColliding` puis `colliding` : lister les cas où ça ne touche pas, et inverser |
+| S6 | L'adversaire | la raquette droite suit la balle : deux `if` suffisent pour une IA |
+| S7 | Ranger | `setup`, `handleInputs`, `update`, `draw`, `cleanup` : on retrouve `ofApp` |
+
+Écarts avec `00_IntroSDL` : synchronisation verticale ajoutée en S4, après
+avoir montré le problème ; vitesses recalées pour 60 images par seconde (balle
+-4 et 2, adversaire 1.5) ; `nullptr` au lieu de `""` pour le renderer. La balle
+part vers le joueur : vers la droite, l'adversaire ratait toujours le premier
+échange. Un joueur parfait le bat après 7 renvois, en 16 s (simulé).
+
+La balle perdue n'est pas remise en jeu : c'est le premier exercice.
+
+La vitesse dépend de la fréquence de l'écran (plus rapide à 144 Hz). Le temps
+écoulé (*delta time*) n'est pas abordé.
+
+TODO : confirmer sur le Visual Studio de la salle les intitulés de menus et de
+messages d'erreur de la section « Installer SDL3 ».
+
+Images `cours/img/pong-*.png` : captures des vrais programmes.
+
+## Bloc 2 — Pokémon : de la `struct` à la classe
+
+### 2A — D'abord les `struct` (`01_Pokemon`)
+
+| # | Étape | Ce qu'on apprend |
+|---|---|---|
+| P1 | La fiche | le problème des dix-huit variables, `struct Pokemon`, le point |
+| P2 | Les attaques | `struct Move`, `vector<Move>`, remplissage par accolades |
+| P3 | Le premier coup | `premierAttaquant = pikachu` photocopie la fiche ; l'original reste intact |
+| P4 | Le combat complet | `while`, K.O., équilibrage des valeurs |
+| P5 | Des fonctions | recevoir et renvoyer une `struct` : `cible = attack(attaquant, cible)` |
+| P6 | Blesser l'original | `Pokemon*`, `&`, `->`, `*` : la carte de visite au lieu de la photocopie |
+
+P6 est une **parenthèse** : on compare les PV des originaux après le combat
+(P5 contre P6), puis on revient aux copies pour la suite.
+
+Valeurs changées en P4 par rapport à `CoursBTS` : Lance-Flammes 90 → 15,
+Dracogriffe 70 → 10, PV de Pikachu 35 → 80. Avec les valeurs d'origine,
+Pikachu tombe toujours au premier coup reçu. Avec les nouvelles, Dracaufeu
+gagne environ deux fois sur trois (274 combats sur 400 simulés) : c'est la
+réponse de l'« Essaie » de l'étape 4.
+
+Les PV négatifs en fin de combat sont laissés exprès : ils motivent `setHp`.
+
+### 2B — Ensuite les classes (`01_Pokemon++`)
+
+| # | Étape | Ce qu'on apprend |
+|---|---|---|
+| P7 | `struct` → `class` | tout devient privé, le compilateur refuse ; `public:` répare ; classe et objet |
+| P8 | Une fonction dans la classe | `displayState()`, `Pokemon::` ; elle travaille sur l'objet, pas sur une photocopie |
+| P9 | Protéger les PV | les PV négatifs de 2A, puis `private`, `getHp` / `setHp` |
+| P10 | Les stats se calculent | `computeStats()` ; même niveau = mêmes stats, ce qui motive P11 |
+| P11 | `Pikachu` et `Dracaufeu` | héritage, `virtual` / `override`, `protected` |
+
+P7 part de **P5** (les copies), pas de P6 (le pointeur).
+
+Le combat reste sur des copies de type `Pokemon`. C'est correct tant que
+`computeStats()` est appelée **avant** la copie ; un « Piège » de P11 le dit.
+
+Écarts avec `01_Pokemon++` : `setHp` avec des `if` au lieu de `std::min` /
+`std::max`, `displayState` ajoutée, attaques de Dracaufeu à 30 et 20 en P11.
+Équilibre simulé sur 400 combats : P10, Pikachu gagne toujours au tour 2 ;
+P11, 197 victoires de Dracaufeu, 203 de Pikachu.
+
+Exercices : voir le document.
+
+## Bloc 3 — Lunar Lander : des objets à l'écran (`02_LunarLander`)
+
+| # | Étape | Ce qu'on apprend |
+|---|---|---|
+| L1 | Afficher la sonde | `SDL_LoadPNG`, surface puis texture, `SDL_RenderTexture` ; tout en variables globales |
+| L2 | Tomber, pousser | vitesse, gravité, poussée ; touche maintenue = un `bool` (contraste avec S3) |
+| L3 | La classe `Sprite` | texture, position et taille ensemble ; `load`, `draw`, `clean` ; `.h` / `.cpp` |
+| L4 | Un ciel d'étoiles | `vector<Sprite>` : la classe resservie dix fois |
+| L5 | `Lander` est un `Sprite` | héritage, la vitesse et le moteur rangés dans `Lander` |
+| L6 | La flamme | `draw` redéfini, `private` → `protected`, `Sprite::load` / `Sprite::draw` |
+| L7 | Tout nettoyer | `clean()` ; copier un `Sprite` copie la **carte** de la texture, pas l'image |
+| L8 | Tourner | `angle` dans `Sprite`, `SDL_RenderTextureRotated`, angle gardé entre -180 et 180 |
+| L9 | Pousser en biais | `vx`, sinus et cosinus, radians ; `THRUST` devient positive |
+| L10 | La base | un `SDL_FRect` à une position horizontale aléatoire |
+| L11 | Alunir ou s'écraser | `getRect()`, `colliding` repris de Pong, `canLand()` |
+| L12 | Tableau de bord, rejouer | texte à l'écran, `getVy()`, `resetGame()` |
+
+L8 à L12 vont au-delà de `02_LunarLander`, à la demande de l'auteur. Réussite :
+sonde entièrement sur la base, `vy` < 1, angle entre -10 et 10. La limite sur
+`vx` est un exercice. Vérifié par un pilote automatique : 60 alunissages sur 60,
+en 460 images en moyenne (environ 8 s à 60 Hz). Le sinus et le cosinus sont
+expliqués sans renvoi au cours 13 de Y1/01.
+
+L7 boucle l'image de la carte de visite : `for (Sprite star : stars)` copie
+le sprite, donc sa carte. Deux cartes, une seule image : dessiner marche.
+Mais `clean()` sur la copie viderait l'endroit pour tout le monde. On nettoie
+donc une seule fois, à la fin.
+
+Écarts avec `02_LunarLander` : `flameDisplayed` s'appelle `engineOn` (elle
+commande la poussée dès L5, la flamme n'arrive qu'en L6) ; `vx`, inutilisée,
+n'arrive qu'en L9 ; `Lander::clean()` ajoutée. `SDL_DestroyRenderer` libère
+aussi les textures : l'oubli est sans conséquence en fin de programme, le
+document le dit.
+
+`SDL_LoadPNG` demande **SDL 3.4** (la version de `CoursBTS` convient).
+`Sprite` a des fonctions `virtual` sans destructeur virtuel : sans danger ici,
+aucun objet n'est détruit à travers un pointeur ; clang avertit avec `-Wall`.
+
+Images `cours/img/lunar-*.png` : captures des vrais programmes.
+`lunar-9-poussee.svg` : schéma dessiné à la main.
+
+Exercices : voir le document.
+
+## Fichiers prévus
+
+    slides.md                      couverture + src des pages
+    pages/00-module.md             contrat, carte du module, la carte de visite
+    pages/01-pong.md               bloc 1
+    pages/02-pokemon.md            bloc 2
+    pages/03-lunar-lander.md       bloc 3 + clôture
+    public/ressources/             un dossier complet par étape (pong_1_fenetre, …)
+    public/ressources/cours/       les documents + README.md
+    components/                    SchemaCarteVisite, SchemaCollision, SchemaHeritage
+
+Gabarits des diapos et des documents : ceux de Y1/01 et Y1/05 (voir leurs
+CLAUDE.md). Noms en anglais comme dans `CoursBTS`, commentaires en français.
