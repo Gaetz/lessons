@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 770 285" width="770" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle">
+<defs><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#EA5027"/></marker></defs>
+<g transform="translate(0,0)"><text x="120" y="18" font-size="15" font-weight="bold">Pendant le jeu</text><rect y="50" width="105" height="165" fill="#f4f4ef"/><rect x="135" y="50" width="105" height="165" fill="#e6eef5"/><text x="52" y="43">la pile</text><text x="187" y="43" fill="#0F6FA5">le tas</text>
+<rect x="10" y="75" width="85" height="36" rx="4" fill="#fff" stroke="#EA5027" stroke-width="1.5"/><text x="52" y="98" font-family="Menlo, Consolas, monospace" font-size="12">window</text><rect x="10" y="130" width="85" height="36" fill="#fff" stroke="#000" stroke-width="1.5"/><text x="52" y="153" font-family="Menlo, Consolas, monospace" font-size="12">gameover</text><path d="M95 93L144 93" stroke="#EA5027" stroke-width="2" marker-end="url(#h)"/>
+<rect x="147" y="70" width="81" height="56" fill="#fff" stroke="#000" stroke-width="1.5"/><rect x="147" y="70" width="81" height="12"/><text x="187" y="108" font-size="12">la fenêtre</text>
+<text x="120" y="243" fill="#000" font-weight="normal">la carte est dans la pile,</text><text x="120" y="262" fill="#000" font-weight="normal">la fenêtre dans le tas</text></g>
+<g transform="translate(260,0)"><text x="120" y="18" font-size="15" font-weight="bold">Fin, sans nettoyer</text><rect y="50" width="105" height="165" fill="#f4f4ef"/><rect x="135" y="50" width="105" height="165" fill="#e6eef5"/><text x="52" y="43">la pile</text><text x="187" y="43" fill="#0F6FA5">le tas</text>
+<text x="52" y="136" fill="#595959">vidée</text>
+<rect x="147" y="70" width="81" height="56" fill="#fff" stroke="#D62828" stroke-width="2.5"/><rect x="147" y="70" width="81" height="12"/><text x="187" y="108" font-size="12">la fenêtre</text>
+<text x="120" y="243" fill="#D62828" font-weight="bold">la carte a disparu,</text><text x="120" y="262" fill="#D62828" font-weight="bold">la fenêtre est perdue</text></g>
+<g transform="translate(520,0)"><text x="120" y="18" font-size="15" font-weight="bold">Fin, après nettoyage</text><rect y="50" width="105" height="165" fill="#f4f4ef"/><rect x="135" y="50" width="105" height="165" fill="#e6eef5"/><text x="52" y="43">la pile</text><text x="187" y="43" fill="#0F6FA5">le tas</text>
+<text x="52" y="136" fill="#595959">vidée</text>
+<text x="187" y="136" fill="#595959">rendu</text>
+<text x="120" y="243" fill="#000" font-weight="normal">on a rendu la fenêtre</text><text x="120" y="262" fill="#000" font-weight="normal">avant de perdre la carte</text></g>
+</svg>
