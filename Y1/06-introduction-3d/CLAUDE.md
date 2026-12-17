@@ -1,4 +1,4 @@
-# Y1/05-introduction-3d — les bases de la 3D temps réel
+# Y1/06-introduction-3d — les bases de la 3D temps réel
 
 ## Cadre
 
@@ -129,8 +129,8 @@ de création de script, Albedo / Base Map, touches QWERTY / AZERTY).
 
 ## Commandes
 
-    pnpm lesson dev    Y1/05-introduction-3d
-    pnpm lesson export Y1/05-introduction-3d    # PDF
+    pnpm lesson dev    Y1/06-introduction-3d
+    pnpm lesson export Y1/06-introduction-3d    # PDF
 
 Vérifier le rendu sans navigateur : `npx slidev export --format png
 [--with-clicks] --output <dossier>` depuis la leçon.

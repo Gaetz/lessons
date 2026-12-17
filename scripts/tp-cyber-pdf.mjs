@@ -32,7 +32,7 @@ const dir = join(root, 'Y1', '02-cybersecurite')
 const docsPdf = await readFile(join(root, 'scripts', 'docs-pdf.mjs'), 'utf8')
 const CSS = docsPdf.match(/const CSS = `([\s\S]*?)`/)[1]
 
-const req = createRequire(join(root, 'Y1', '04-introduction-3d', 'package.json'))
+const req = createRequire(join(root, 'Y1', '06-introduction-3d', 'package.json'))
 const { chromium } = req('playwright-chromium')
 const pnpmStore = join(root, 'node_modules', '.pnpm')
 const mdDir = (await readdir(pnpmStore)).find(d => /^markdown-it@\d/.test(d))

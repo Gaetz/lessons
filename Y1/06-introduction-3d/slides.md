@@ -1,7 +1,7 @@
 ---
 theme: ../../theme-ndp
 title: Introduction à la 3D — du sommet au pixel
-info: Y1 — 05-introduction-3d. Les bases de la 3D temps réel en C++ avec openFrameworks.
+info: Y1 — 06-introduction-3d. Les bases de la 3D temps réel en C++ avec openFrameworks.
 layout: cover
 class: text-left
 mdc: true

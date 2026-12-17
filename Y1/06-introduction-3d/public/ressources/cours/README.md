@@ -66,5 +66,5 @@ Des captures d'écran des vrais programmes peuvent les remplacer en gardant les 
 Les PDF de `pdf/` se régénèrent depuis la racine du dépôt :
 
 ```
-node scripts/docs-pdf.mjs Y1/05-introduction-3d
+node scripts/docs-pdf.mjs Y1/06-introduction-3d
 ```

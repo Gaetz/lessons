@@ -6,7 +6,7 @@
 
 ## Cadre
 
-Module entre **Code et pixels** (Y1/01) et **Introduction à la 3D** (Y1/05).
+Module entre **Code et pixels** (Y1/01) et **Introduction à la 3D** (Y1/06).
 On quitte openFrameworks pour SDL3 : la boucle de jeu qu'`ofApp` cachait,
 on l'écrit soi-même. Puis on range le code : `struct`, classes, héritage.
 
@@ -186,7 +186,7 @@ téléchargement (ligne `ndp-credit`).
 
 ## Diapos
 
-Gabarit de Y1/01 et Y1/05 (voir leurs CLAUDE.md), avec ces choix :
+Gabarit de Y1/01 et Y1/06 (voir leurs CLAUDE.md), avec ces choix :
 
 - le code est celui des étapes, **désindenté** pour gagner de la largeur ;
 - les surlignages par clic finissent par `|all`, pour que le PDF montre tout
@@ -195,7 +195,7 @@ Gabarit de Y1/01 et Y1/05 (voir leurs CLAUDE.md), avec ces choix :
   est dans les notes ;
 - les exercices du document sont repris **en entier** dans les diapos « À
   vous », corrigés dans les notes ;
-- `style.css` vient de Y1/05 ; il rend en plus les puces et les numéros de
+- `style.css` vient de Y1/06 ; il rend en plus les puces et les numéros de
   listes, que le thème n'affiche pas.
 
 | Composant | Diapo | Clics |

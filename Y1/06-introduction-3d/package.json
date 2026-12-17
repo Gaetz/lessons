@@ -1,10 +1,10 @@
 {
-  "name": "lesson-Y1-05-introduction-3d",
+  "name": "lesson-Y1-06-introduction-3d",
   "private": true,
   "scripts": {
     "dev": "slidev --open",
-    "build": "slidev build --base /Y1/05-introduction-3d/ --out ../../dist/Y1/05-introduction-3d",
-    "export": "slidev export --output ../../dist/Y1-05-introduction-3d.pdf",
+    "build": "slidev build --base /Y1/06-introduction-3d/ --out ../../dist/Y1/06-introduction-3d",
+    "export": "slidev export --output ../../dist/Y1-06-introduction-3d.pdf",
     "assets": "node ../../scripts/fetch-assets.mjs"
   },
   "dependencies": {

@@ -56,7 +56,7 @@ importers:
         specifier: ^1.48.0
         version: 1.62.1
 
-  Y1/05-introduction-3d:
+  Y1/05-intro-cybersecurite:
     dependencies:
       '@slidev/cli':
         specifier: ^51.0.0
@@ -72,7 +72,7 @@ importers:
         specifier: ^1.48.0
         version: 1.62.1
 
-  Y1/05-intro-cybersecurite:
+  Y1/06-introduction-3d:
     dependencies:
       '@slidev/cli':
         specifier: ^51.0.0
