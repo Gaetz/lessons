@@ -1,7 +1,7 @@
 # Partie 1 — Découvrir Linux
 
 > **Module :** Introduction à la cybersécurité — Linux et Python
-> **Source :** *Linux Basics for Hackers* (OccupyTheWeb, 2025), chapitres 1, 2, 4, 6, 7, 8, 11 et 16
+> **Source :** *Linux Basics for Hackers* (OccupyTheWeb, 2025), chapitres 1, 2, 4, 6, 7, 8, 11, 12 et 16
 > **Objectif :** faire du système Linux un terrain familier — s'y déplacer, y lire et filtrer du texte, y installer ses outils, y maîtriser les processus et les services, et écrire ses premiers scripts, jusqu'à un scanner de ports.
 
 Cette partie se déroule en **cinq séances**, toutes dans la VM Ubuntu du laboratoire. On part de zéro : à la fin, on sait vivre dans un terminal, lire les journaux d'un système, monter sa panoplie d'outils et automatiser une tâche. Chaque séance se clôt par des exercices « À vous ».
@@ -154,6 +154,7 @@ ls --help       # l'aide courte, souvent suffisante
 
 - rediriger la sortie d'une commande vers un fichier et enchaîner des commandes avec un tube ;
 - filtrer du texte avec `grep`, `cut`, `sort`, `uniq`, `wc` ;
+- extraire et filtrer des colonnes avec `awk` ;
 - remplacer du texte avec `sed` ;
 - interroger les journaux du système avec `journalctl` ;
 - repérer une tentative d'intrusion par force brute dans les journaux.
@@ -204,7 +205,7 @@ Le motif peut être une **expression régulière** : `^#` signifie « commence p
 
 ---
 
-### 4. Découper, trier, dédoublonner
+### 4. Découper, extraire, trier
 
 ```bash
 cut -d: -f1 /etc/passwd        # champ 1, séparateur « : » → les noms d'utilisateurs
@@ -214,6 +215,17 @@ sort ips.txt | uniq -c | sort -rn   # compter les occurrences, du plus fréquent
 ```
 
 Cette dernière chaîne est un classique de l'analyse de journaux : elle répond à « quelle adresse revient le plus souvent ? ».
+
+**`awk`, le couteau suisse des colonnes.** Là où `cut` ne sait que découper sur un séparateur simple, `awk` traite chaque ligne comme une suite de champs (`$1`, `$2`, …) et peut **poser des conditions** :
+
+```bash
+awk '{print $1}' acces.log                 # le 1er champ de chaque ligne
+awk -F: '{print $1, $3}' /etc/passwd       # -F: → séparateur « : » ; nom et UID
+awk '$9 == 404 {print $7}' acces.log       # les URL (champ 7) dont le code HTTP (champ 9) est 404
+awk '{print $1}' acces.log | sort | uniq -c | sort -rn   # top des adresses
+```
+
+`$9 == 404` est une **condition** : `awk` n'agit que sur les lignes qui la vérifient. C'est ce qui le rend précieux pour fouiller un journal — isoler les erreurs, une adresse, une tranche horaire — sans écrire une ligne de Python. On s'en resservira en partie Défense.
 
 ---
 
@@ -276,6 +288,8 @@ On lit de gauche à droite : on garde les échecs, on extrait « from <adresse> 
 > **À vous 3 — détection.** Votre enseignant a généré des tentatives SSH dans le journal. Donnez l'adresse qui a le plus échoué et le nombre d'échecs, avec la chaîne de commandes du § 7. Expliquez chaque maillon.
 
 > **À vous 4.** Comptez combien de fois le mot `error` (quelle que soit la casse) apparaît dans les événements du jour (`journalctl --since today`).
+
+> **À vous 5 — avec `awk`.** À partir d'un journal d'accès web fourni par votre enseignant, affichez uniquement les adresses ayant provoqué une erreur `404`, puis classez-les de la plus fréquente à la moins fréquente. Expliquez le rôle de la condition dans votre commande `awk`.
 
 ---
 
@@ -398,6 +412,7 @@ Les bibliothèques Python du module (scapy, requests…) ne s'installent **pas**
 - lister et interpréter les processus en cours ;
 - mettre en arrière-plan, relancer et arrêter un processus ;
 - démarrer, arrêter et interroger un service avec `systemctl` ;
+- lister les services actifs et repérer ceux qui exposent le réseau ;
 - lire et modifier des variables d'environnement, dont le `PATH` ;
 - expliquer comment un `PATH` mal réglé devient une faille.
 
@@ -444,7 +459,16 @@ sudo systemctl enable ssh    # démarrer automatiquement au prochain boot
 sudo systemctl disable ssh   # ne plus démarrer au boot
 ```
 
-**Lien avec la sécurité :** chaque service qui écoute est une **porte**. La première question d'un défenseur est « ai-je besoin de ce service ? » ; celle d'un attaquant, « quels services sont ouverts ? ». On croisera `systemctl status` et le scan de ports de la séance suivante : ils décrivent la même réalité, vue de l'intérieur et de l'extérieur.
+Pour voir l'ensemble des services et lesquels tournent vraiment :
+
+```bash
+systemctl list-units --type=service                    # tous les services chargés
+systemctl list-units --type=service --state=running    # seulement ceux qui tournent
+```
+
+Tous ne se valent pas : ceux qui **écoutent le réseau** (serveur SSH, web, base de données) sont les plus exposés. On croisera cette liste avec `ss -tlnp` (partie 3), qui montre les ports ouverts et le processus derrière chacun.
+
+**Lien avec la sécurité :** chaque service qui écoute est une **porte**. La première question d'un défenseur est « ai-je besoin de ce service ? » ; celle d'un attaquant, « quels services sont ouverts ? ». On croisera `systemctl status` et le scan de ports de la séance suivante : ils décrivent la même réalité, vue de l'intérieur et de l'extérieur. Un service inutile qu'on oublie d'arrêter — laissé avec sa configuration par défaut ou un mot de passe d'usine — est l'une des portes d'entrée les plus courantes. Réduire la surface d'attaque, c'est d'abord **désactiver ce qui ne sert pas** (`systemctl disable`).
 
 ---
 
@@ -502,6 +526,8 @@ ls                             # exécute le faux ls, qui appelle ensuite le vra
 > **À vous 3.** Affichez votre `PATH`. Combien de dossiers contient-il ? L'un d'eux est-il modifiable par un utilisateur normal ? (indice : `ls -ld` sur chaque dossier.)
 
 > **À vous 4 — démonstration.** Reproduisez le piège du § 5 dans votre VM. Expliquez en deux phrases pourquoi l'ordre des dossiers dans le `PATH` est ce qui rend l'attaque possible, et comment on s'en protège.
+
+> **À vous 5 — surface d'attaque.** Listez les services en cours d'exécution sur votre VM. Pour trois d'entre eux, dites s'ils écoutent le réseau et, si oui, lesquels vous désactiveriez sur une machine qui n'en a pas besoin. Justifiez.
 
 ---
 

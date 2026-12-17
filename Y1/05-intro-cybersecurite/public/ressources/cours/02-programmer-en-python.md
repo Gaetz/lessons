@@ -1,7 +1,7 @@
 # Partie 2 — Programmer en Python
 
 > **Module :** Introduction à la cybersécurité — Linux et Python
-> **Sources :** *Black Hat Python*, 2ᵉ édition (Seitz & Arnold, 2021), chapitre 1 ; *Linux Basics for Hackers* (OccupyTheWeb, 2025), chapitre 17
+> **Sources :** *Black Hat Python*, 2ᵉ édition (Seitz & Arnold, 2021), chapitre 1 ; *Linux Basics for Hackers* (OccupyTheWeb, 2025), chapitre 17 — dont le casseur de mots de passe par exceptions, adapté ici en version hors ligne (voir séance 3)
 > **Objectif :** apprendre à programmer en Python en partant de zéro, jusqu'à écrire un vrai outil de sécurité — un casseur de mots de passe qui tourne hors ligne dans le laboratoire.
 
 Cette partie se déroule en **trois séances**, dans la VM Ubuntu. On n'attend aucune connaissance préalable en programmation. On installe d'abord un environnement de travail propre, on apprend la langue (variables, décisions, boucles), puis les outils qui comptent (fonctions, listes, dictionnaires, erreurs), et on termine en assemblant tout cela en un casseur de mots de passe. Chaque séance se clôt par des exercices « À vous ».
@@ -219,7 +219,7 @@ except ZeroDivisionError:
     print("Division par zéro impossible.")
 ```
 
-C'est essentiel pour un casseur de mots de passe ou un scanner : des milliers de tentatives échouent, et le programme doit continuer sans planter. C'est l'esprit du chapitre 17 de *Linux Basics for Hackers*.
+C'est essentiel pour un casseur de mots de passe ou un scanner : des milliers de tentatives échouent, et le programme doit continuer sans planter. Dans le chapitre 17 de *Linux Basics for Hackers*, le `try`/`except` est même le cœur du casseur : il tente un mot de passe contre un service FTP et l'exception signale l'échec, ce qui fait passer au suivant. On en garde l'esprit en séance 3, dans une version hors ligne.
 
 ### Exercices
 
@@ -242,6 +242,8 @@ C'est essentiel pour un casseur de mots de passe ou un scanner : des milliers de
 - assembler un casseur de mots de passe par dictionnaire, hors ligne.
 
 > ⚠️ Ce casseur travaille **hors ligne**, sur une empreinte fournie dans le laboratoire. Tester des mots de passe contre un service ou un compte qu'on n'a pas le droit de viser est une tentative d'intrusion (Code pénal art. 323-1). On ne vise jamais rien hors du laboratoire.
+
+**Une adaptation du livre.** Le chapitre 17 de *Linux Basics for Hackers* construit un casseur qui teste des mots de passe contre un service **FTP en ligne**. On en reprend l'idée — parcourir une liste de mots, essayer chacun — mais en version **hors ligne**, contre une empreinte. C'est plus sûr en laboratoire (aucun service à attaquer), cela se relie à l'outil `john` installé en partie 1, et cela prépare directement la défense « empreintes salées et lentes » de la partie Défense.
 
 ### 1. Lire un fichier
 

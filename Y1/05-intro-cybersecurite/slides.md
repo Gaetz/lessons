@@ -1,7 +1,7 @@
 ---
 theme: ../../theme-ndp
 title: Introduction à la cybersécurité — Linux et Python
-info: Y1 — 05-intro-cybersecurite. Sécurité offensive pour débutants : cadre, Linux et Python.
+info: "Y1 — 05-intro-cybersecurite. Sécurité offensive pour débutants : cadre, Linux et Python."
 layout: cover
 class: text-left
 mdc: true
@@ -347,3 +347,27 @@ La séance suivante ouvre le terrain Linux avec le shell.
 TODO : préparer la fiche d'installation pas à pas (ISO, réseau, snapshot) pour
 accompagner cette diapo.
 -->
+
+---
+src: ./slides/01-decouvrir-linux.md
+---
+
+---
+src: ./slides/02-programmer-en-python.md
+---
+
+---
+src: ./slides/03-reconnaissance.md
+---
+
+---
+src: ./slides/04-attaque-web.md
+---
+
+---
+src: ./slides/05-post-exploitation.md
+---
+
+---
+src: ./slides/06-defense-ctf.md
+---

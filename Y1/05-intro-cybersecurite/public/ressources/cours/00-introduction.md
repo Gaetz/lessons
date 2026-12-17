@@ -32,17 +32,17 @@ On cassera une authentification par formulaire, puis on écrira le code qui la p
 
 ### 1.2 La carte du module
 
-Le module suit le déroulement d'une intrusion réelle, du premier repérage jusqu'à la sortie des données, puis retourne la perspective vers la défense. Sept parties :
+Le module suit le déroulement d'une intrusion réelle, du premier repérage jusqu'à la sortie des données, puis retourne la perspective vers la défense. Une introduction et six parties :
 
-| Partie | Ce qu'on y fait |
+| | Ce qu'on y fait |
 |---|---|
-| **Le cadre** | Éthique, loi, laboratoire *(ce cours)* |
-| **Linux** | Le terrain : shell, fichiers, droits, processus, Bash |
-| **Python** | L'outil, construit depuis zéro |
-| **Reconnaissance** | Explorer un réseau : sniffer, Scapy, Wi-Fi |
-| **Attaque applicative** | Le web, vu côté développeur |
-| **Post-exploitation** | Cheval de Troie, exfiltration, élévation de privilèges |
-| **Défense & CTF** | Durcir le code, détecter, puis un exercice complet |
+| **Introduction** | Éthique, loi, laboratoire *(ce cours)* |
+| **Partie 1 — Découvrir Linux** | Le terrain : shell, fichiers, droits, processus, Bash |
+| **Partie 2 — Programmer en Python** | L'outil, construit depuis zéro |
+| **Partie 3 — Reconnaissance** | Explorer un réseau : sniffer, Scapy, Wi-Fi |
+| **Partie 4 — Attaquer le web** | Le web, vu côté développeur |
+| **Partie 5 — Post-exploitation** | Cheval de Troie, exfiltration, élévation de privilèges |
+| **Partie 6 — Défense & CTF** | Durcir le code, détecter, puis un exercice complet |
 
 On construit tous nos outils nous-mêmes, en Python. Pas de boîte noire : un scanner, un sniffer, un cheval de Troie de quelques dizaines de lignes qu'on comprend ligne à ligne valent mieux qu'un logiciel tout fait qu'on subit.
 
@@ -142,7 +142,7 @@ C'est précisément pour cela qu'on apprend l'attaque maillon par maillon : pour
 
 ### 4.3 Au-delà de la kill chain
 
-La kill chain est une bonne carte mentale de départ, mais elle est ancienne et un peu grossière. Le référentiel de référence aujourd'hui est **MITRE ATT&CK**, qui catalogue finement les techniques réellement observées. On le croisera plus tard dans le module ; pour l'instant, les sept étapes suffisent.
+La kill chain est une bonne carte mentale de départ, mais elle est ancienne et un peu grossière. Le référentiel de référence aujourd'hui est **MITRE ATT&CK**, qui catalogue finement les techniques réellement observées. On pourra l'approfondir par la suite ; pour ce module, les sept étapes suffisent.
 
 ---
 
@@ -170,7 +170,7 @@ Le laboratoire réunit quatre rôles :
 - **La cible web** — une application web vulnérable, lancée en conteneur.
 - **La cible Windows** — une machine jetable, pour la partie post-exploitation (chevaux de Troie, élévation de privilèges), propre à Windows.
 
-On s'imaginera que ces cibles forment le système d'information d'un **studio de VFX fictif** — le même décor que le TP du cours précédent.
+On s'imaginera que ces cibles forment le système d'information d'un **studio de VFX fictif**, qui servira de fil rouge à tout le module.
 
 <!--
 TODO (enseignant) : figer les images/versions retenues en salle avant la
