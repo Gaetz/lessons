@@ -21,6 +21,12 @@ Chaque étape est un programme complet qui tourne, et part de l'étape précéde
 |---|---|---|
 | [Des objets à l'écran](04-lunar-lander.md) | lunar_1_sonde … lunar_12_tableau_de_bord, lunar_images | images, accélération, touche maintenue, `.h` / `.cpp`, classe `Sprite`, héritage, nettoyage, rotation, sinus et cosinus, alunissage |
 
+## 4 — Casse-brique
+
+| Cours | Dossiers | Ce qu'on apprend |
+|---|---|---|
+| [Une impression de déjà-vu](05-casse-brique.md) | casse_1_base … casse_12_optimisation | constantes d'équilibrage, classes sans héritage, boucles imbriquées, `vector` modifié par index, `continue` et `break`, états du jeu, découpage de l'espace |
+
 ## PDF
 
 Les PDF de `pdf/` se régénèrent depuis la racine du dépôt :
